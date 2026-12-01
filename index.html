@@ -1,5 +1,223 @@
-<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102e27"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Juleløb"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><title>Julekalenderløbet 2026</title><style>
-*{box-sizing:border-box}html{background:#102e27;color:#fff9eb;font-family:system-ui,-apple-system,sans-serif}body{margin:0}main{max-width:620px;margin:auto;padding:calc(22px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom))}h1{font-size:clamp(25px,7vw,36px);letter-spacing:-1.3px;margin:6px 0}.eyebrow{font-size:11px;letter-spacing:2px;color:#b9cbb8;text-transform:uppercase;font-weight:700}.sub{color:#b9cbb8;font-size:13px;margin:0 0 22px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.stat{background:#1b3d34;border:1px solid #345348;border-radius:13px;padding:13px 8px}.num{font-size:clamp(19px,6vw,29px);font-weight:750;letter-spacing:-1px;white-space:nowrap;font-variant-numeric:tabular-nums}.num small{font-size:11px;color:#b7c8b7;font-weight:500;letter-spacing:0}.label{font-size:11px;color:#b9cbb8;margin-top:4px}.progress{margin-top:16px}.pl{display:flex;justify-content:space-between;font-size:12px;color:#d4dfd1;margin-bottom:6px}.track{height:8px;background:#345348;border-radius:10px;overflow:hidden}.fill{height:100%;width:0;background:#d6b874;border-radius:10px;transition:width .2s}#dfill{background:#9ac6a0}.section{display:flex;justify-content:space-between;align-items:center;margin:24px 0 12px;font-size:12px;font-weight:650}.hint{font-weight:400;font-size:11px;color:#b9cbb8}.doors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.door{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;aspect-ratio:1.13;border:1px solid #e8dfcb;border-radius:11px;background:#f9f1df;color:#193a30;cursor:pointer;touch-action:manipulation;font-family:inherit;padding:9px 2px}.door:nth-child(5n+2){background:#eedec9}.door:nth-child(7n+4){background:#a34b42;border-color:#a34b42;color:#fff8e9}.door.done{background:#285e45;border-color:#8fbd91;color:#f5f9ee}.distance{font-size:29px;font-weight:750;line-height:1.05;letter-spacing:-1px}.unit{font-size:11px;opacity:.8;margin-top:3px}.check{position:absolute;right:7px;top:5px;font-size:14px;opacity:.65}.done .check{opacity:1;color:#c9e8bb;font-weight:800}.door:active{transform:scale(.96)}button:focus-visible,input:focus-visible{outline:2px solid #d6b874;outline-offset:2px}.message{text-align:center;color:#e8d5a5;font-size:13px;border-top:1px solid #345348;margin-top:18px;padding-top:16px}details{font-size:12px;color:#b9cbb8;margin-top:20px}summary{cursor:pointer}input{width:100%;font-size:16px;color:#fff9eb;background:#193a30;border:1px solid #587367;padding:10px;border-radius:8px;margin:7px 0}.small{color:#fff9eb;background:transparent;border:1px solid #587367;border-radius:8px;padding:9px 12px;margin:3px 4px 3px 0;cursor:pointer}.foot{text-align:center;color:#9eb4a3;font-size:11px;margin-top:16px}@media(min-width:520px){.doors{grid-template-columns:repeat(6,minmax(0,1fr))}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body><main><div class="eyebrow">December challenge · 2026</div><h1>🎄 The Christmas Run</h1><p class="sub">24 låger · 300 km · One run at a time</p><div class="stats"><div class="stat"><div class="num"><span id="count">0</span><small> / 24</small></div><div class="label">Låger åbnet</div></div><div class="stat"><div class="num"><span id="km">0</span><small> km</small></div><div class="label">Gennemført</div></div><div class="stat"><div class="num"><span id="left">300</span><small> km</small></div><div class="label">Tilbage</div></div></div><div class="progress"><div class="pl"><span>Kilometer</span><strong id="kp">0%</strong></div><div class="track" id="kt" role="progressbar" aria-label="Kilometer" aria-valuemin="0" aria-valuemax="300" aria-valuenow="0"><div class="fill" id="kfill"></div></div></div><div class="progress"><div class="pl"><span>Låger</span><strong id="dp">0%</strong></div><div class="track" id="dt" role="progressbar" aria-label="Låger" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0"><div class="fill" id="dfill"></div></div></div><div class="section"><span>DIN JULEKALENDER</span><span class="hint">Tryk for at markere ✓</span></div><div class="doors" id="doors"></div><div class="message" id="message" aria-live="polite"></div><details><summary>Gem, gendan eller nulstil fremskridt</summary><p>Gem statuskoden som backup eller flyt dine markeringer fra kalenderen i ChatGPT.</p><input id="backup" readonly aria-label="Statuskode"><button class="small" id="copy">Kopiér statuskode</button><input id="restore" placeholder="JUL26-000000" aria-label="Tidligere statuskode"><button class="small" id="load">Gendan</button><button class="small" id="reset">Nulstil</button><p id="feedback" aria-live="polite"></p></details><div class="foot" id="saved"></div><div class="foot">Christmas miles, Christmas smiles.</div></main><script>
-const $=id=>document.getElementById(id),key='christmas-run-2026-progress-v1';let mask=0,storage=true;try{let v=Number(localStorage.getItem(key));if(Number.isInteger(v)&&v>=0&&v<=0xffffff)mask=v;}catch(e){storage=false;}const buttons=[];for(let n=1;n<=24;n++){let b=document.createElement('button');b.type='button';b.className='door';b.innerHTML='<span class="check"></span><span class="distance">'+n+'</span><span class="unit">km</span>';b.onclick=()=>{mask^=1<<(n-1);update()};$('doors').append(b);buttons.push(b)}function update(){let count=0,km=0;buttons.forEach((b,i)=>{let done=Boolean(mask&(1<<i));b.classList.toggle('done',done);b.setAttribute('aria-pressed',String(done));b.setAttribute('aria-label',(i+1)+' km'+(done?', gennemført':''));b.querySelector('.check').textContent=done?'✓':'○';if(done){count++;km+=i+1}});$('count').textContent=count;$('km').textContent=km;$('left').textContent=300-km;$('kp').textContent=Math.round(km/3)+'%';$('dp').textContent=Math.round(count/24*100)+'%';$('kfill').style.width=km/3+'%';$('dfill').style.width=count/24*100+'%';$('kt').setAttribute('aria-valuenow',km);$('dt').setAttribute('aria-valuenow',count);$('backup').value='JUL26-'+mask.toString(16).toUpperCase().padStart(6,'0');$('message').textContent=km===0?'🎅 300 km til juleferien. Så er vi i gang!':km===300?'🏆 Alle 24 låger åbnet. 300 km. Glædelig jul!':km>=250?'🎁 Målet er lige om hjørnet!':km>=200?'🔥 Over 200 km i benene!':km>=150?'🎄 Halvvejs i kilometer – stærkt løbet!':km>=100?'❄️ Tre cifre! 100 km rundet.':km>=50?'🦌 De første 50 km er i hus!':'✨ '+count+' af 24 låger åbnet. Godt i gang!';try{localStorage.setItem(key,String(mask));storage=true}catch(e){storage=false}$('saved').textContent=storage?'✓ Status gemt på denne enhed · Tag gerne en backup':'Lokal lagring utilgængelig · Gem statuskoden.'} $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('backup').value);$('feedback').textContent='Statuskode kopieret.'}catch(e){$('backup').select();$('feedback').textContent='Kopiér den markerede kode manuelt.'}};$('load').onclick=()=>{let s=$('restore').value.trim().toUpperCase();if(!/^JUL26-[0-9A-F]{6}$/.test(s)){$('feedback').textContent='Ugyldig statuskode.';return}mask=parseInt(s.slice(6),16);update();$('restore').value='';$('feedback').textContent='Fremskridt gendannet.'};$('reset').onclick=()=>{if(confirm('Vil du fjerne alle markeringer?')){mask=0;update();$('feedback').textContent='Nulstillet.'}};update();if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
-</script></body></html>
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Juleløb</title>
+<meta name="description" content="Kryds de 24 distancer af i julekalenderløbet.">
+<meta name="theme-color" content="#10261F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Juleløb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+html { -webkit-text-size-adjust: 100%; }
+body { overscroll-behavior-y: none; }
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=Outfit:wght@300;400;500&display=swap">
+<style>
+/* Én kolonne på mørk gran: titel, ring + niveau, én sætning om resten, niveau-stige, 4×6 felter. Ingen kort, ingen små overskrifter. */
+:root {
+  --bg: #10261F; --text: #F3EBD6; --muted: #9DB3A8; --line: #254238; --tile-dim: #567A6C;
+  --cream: #F8F0DC; --ink: #1B3A30; --done: #2F5E40;
+  --gold: #D9B76A; --danger: #E0968C; --red: #E0645A; --red-deep: #B23B33;
+  --serif: "Fraunces", Georgia, serif; --sans: "Outfit", system-ui, sans-serif;
+  --out: cubic-bezier(.16, 1, .3, 1);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 16px; font-weight: 300; line-height: 1.45;
+  padding-block: 28px 40px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); -webkit-user-select: none; user-select: none; }
+::selection { background: var(--gold); color: var(--ink); }
+.app { max-width: 440px; margin: 0 auto; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+.num { font-variant-numeric: tabular-nums; }
+
+h1 { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(34px, 10.5vw, 46px); line-height: 1; margin: 0; letter-spacing: -.015em; }
+h1 span { color: var(--red); }
+
+/* Ring + niveau */
+.over { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; margin-top: 30px; }
+.ring { position: relative; width: 112px; height: 112px; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .t { stroke: var(--line); }
+.ring .f { stroke: var(--red); stroke-linecap: round; transition: stroke-dashoffset .9s var(--out); }
+.ring .mid { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ring .big { font-family: var(--serif); font-size: 40px; font-weight: 500; line-height: .9; }
+.ring .of { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.lv { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.name { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 30px; line-height: 1; color: var(--text); }
+.name .em { font-style: normal; font-size: 28px; flex: none; }
+.km { font-size: 15px; color: var(--muted); }
+.km b { font-weight: 500; color: var(--text); }
+.bar { height: 5px; background: var(--line); border-radius: 9px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--gold); border-radius: 9px; transition: width .9s var(--out); }
+
+.sum { margin: 24px 0 0; font-size: 16px; color: var(--muted); text-wrap: pretty; }
+.sum b { color: var(--text); font-weight: 500; }
+
+/* Niveau-stige */
+.ladder { display: grid; grid-template-columns: repeat(6, 1fr); margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
+.rk { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.rk .em { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 23px; border: 2px solid transparent; filter: grayscale(1); opacity: .35; transition: opacity .4s var(--out), filter .4s var(--out); }
+.rk .k { font-size: 12px; color: var(--muted); }
+.rk.on .em { filter: none; opacity: 1; }
+.rk.cur .em { border-color: var(--red); background: rgba(224, 100, 90, .12); }
+.rk.cur .k { color: var(--text); font-weight: 500; }
+.rk.up .em { animation: up .8s var(--out); }
+
+/* Charme: emoji der flyver op fra feltet, og et skilt ved nyt niveau */
+.fx { position: fixed; z-index: 30; font-size: 26px; pointer-events: none; transform: translate(-50%, -50%); animation: fx .9s var(--out) forwards; }
+.toast { position: fixed; z-index: 40; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 24px); opacity: 0; background: var(--red-deep); color: var(--cream); padding: 12px 20px; border-radius: 99px; font-weight: 400; white-space: nowrap; pointer-events: none; transition: opacity .3s var(--out), transform .5s var(--out); }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+@keyframes fx { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.5); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -190%) scale(1.15); } }
+@keyframes up { 0% { transform: scale(.6); } 60% { transform: scale(1.15); } 100% { transform: none; } }
+
+/* Felter */
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 28px; }
+.day { position: relative; aspect-ratio: 1; border-radius: 14px; background: var(--cream); color: var(--ink); display: grid; place-items: center; transition: transform .15s var(--out), background-color .3s var(--out), color .3s var(--out); }
+.day:active { transform: scale(.94); }
+.day .n { font-family: var(--serif); font-size: 36px; font-weight: 500; line-height: 1; }
+.day .ck { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 50%; background: var(--gold); display: grid; place-items: center; opacity: 0; transform: scale(.3); transition: opacity .2s, transform .45s var(--out); }
+.day .ck svg { width: 12px; height: 12px; }
+.day.on { background: var(--done); color: var(--cream); }
+.day.on .ck { opacity: 1; transform: none; }
+
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin-top: 30px; font-size: 14px; color: var(--muted); }
+.foot button { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); min-height: 44px; }
+.foot .danger { color: var(--danger); text-decoration-color: currentColor; }
+
+@media (prefers-reduced-motion: reduce) { * { transition-duration: .01s !important; animation: none !important; } .fx { display: none; } }
+@media (max-width: 360px) { .over { grid-template-columns: 1fr; justify-items: start; } }
+</style>
+</head>
+<body>
+
+<main class="app">
+  <h1>Julekalender<span>løbet</span></h1>
+
+  <section class="over" aria-label="Overblik">
+    <div class="ring">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="t" cx="60" cy="60" r="53" fill="none" stroke-width="8"/>
+        <circle class="f" id="ringF" cx="60" cy="60" r="53" fill="none" stroke-width="8" stroke-dasharray="333" stroke-dashoffset="333"/>
+      </svg>
+      <div class="mid"><div class="big num" id="cnt">0</div><div class="of">af 24 ture</div></div>
+    </div>
+    <div class="lv">
+      <div class="name" id="lvName"></div>
+      <div class="km"><b class="num" id="km">0</b> af 300 km</div>
+      <div class="bar" role="progressbar" aria-label="Kilometer løbet" aria-valuemin="0" aria-valuemax="300" id="bar"><i id="fill"></i></div>
+      <div class="km" id="next"></div>
+    </div>
+  </section>
+
+  <p class="sum" id="sum"></p>
+
+  <div class="ladder" id="ladder" role="list" aria-label="Niveauer"></div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="foot" id="foot"></div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+var KEY = "jkl-kalender-v1", SEED = [4, 5, 10, 11, 16, 22];
+var LEVELS = [
+  { km: 0, name: "Pebernød", em: "🍪" }, { km: 20, name: "Nisse", em: "🧝" }, { km: 60, name: "Rensdyr", em: "🦌" },
+  { km: 120, name: "Julemand", em: "🎅" }, { km: 200, name: "Julestjerne", em: "⭐" }, { km: 300, name: "Legende", em: "👑" }
+];
+var FX = ["🎄", "⭐", "🍪", "❄️", "🎁", "🔔", "🦌"];
+var lastLevel = null, toastT;
+function toast(msg) {
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("show"); }, 2600);
+}
+function pop(tile) {
+  var r = tile.getBoundingClientRect(), s = document.createElement("span");
+  s.className = "fx"; s.setAttribute("aria-hidden", "true");
+  s.textContent = FX[Math.floor(Math.random() * FX.length)];
+  s.style.left = (r.left + r.width / 2) + "px"; s.style.top = (r.top + r.height / 2) + "px";
+  document.body.appendChild(s); setTimeout(function () { s.remove(); }, 950);
+}
+var CHECK = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.8 7.4l2.8 2.8 5.6-6.4" fill="none" stroke="#1B3A30" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+var done; try { done = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+if (!Array.isArray(done)) done = [];
+function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
+function $(id) { return document.getElementById(id); }
+function fmt(x) { return (Math.round(x * 10) / 10).toString().replace(".", ","); }
+
+var h = "";
+for (var n = 1; n <= 24; n++) h += '<button class="day" data-n="' + n + '" aria-pressed="false" aria-label="' + n + ' kilometer"><span class="n num">' + n + '</span><span class="ck">' + CHECK + "</span></button>";
+$("grid").innerHTML = h;
+
+function render() {
+  var km = 0; done.forEach(function (d) { km += d; });
+  var li = 0; LEVELS.forEach(function (l, i) { if (km >= l.km) li = i; });
+  var lv = LEVELS[li], nx = LEVELS[li + 1];
+  var turns = 24 - done.length, kmLeft = 300 - km;
+
+  $("ringF").style.strokeDashoffset = 333 - 333 * done.length / 24;
+  $("cnt").textContent = done.length;
+  $("km").textContent = km;
+  $("fill").style.width = (km / 300 * 100) + "%";
+  $("bar").setAttribute("aria-valuenow", km);
+  $("lvName").innerHTML = '<span class="em" aria-hidden="true">' + lv.em + "</span><span>" + lv.name + "</span>";
+  var levelUp = lastLevel !== null && li > lastLevel;
+  if (levelUp) toast("Nyt niveau: " + lv.em + " " + lv.name);
+  lastLevel = li;
+
+  // En tur om dagen: km pr. tur = resterende km / resterende ture
+  var s;
+  if (turns === 0) s = "Alle 24 ture er løbet. <b>Glædelig jul.</b>";
+  else if (done.length === 0) s = "Tryk på en distance, når du har løbet den. 300 km fordelt på 24 ture er <b>12,5 km pr. tur</b> i snit.";
+  else s = "Du mangler <b>" + turns + (turns === 1 ? " tur" : " ture") + "</b> og " + kmLeft + " km. Det er <b>" + fmt(kmLeft / turns) + " km pr. tur</b> i snit.";
+  $("sum").innerHTML = s;
+  $("next").textContent = nx ? (nx.km - km) + " km til " + nx.name : "Højeste niveau";
+
+  $("ladder").innerHTML = LEVELS.map(function (l, i) {
+    return '<div role="listitem" class="rk' + (km >= l.km ? " on" : "") + (i === li ? " cur" : "") + (i === li && levelUp ? " up" : "") + '" aria-label="' + l.name + ", fra " + l.km + " km" + (km >= l.km ? ", nået" : "") + '"><span class="em" aria-hidden="true">' + l.em + '</span><span class="k num">' + l.km + "</span></div>";
+  }).join("");
+
+  document.querySelectorAll(".day").forEach(function (b) {
+    var on = done.indexOf(+b.dataset.n) > -1;
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+  });
+}
+
+$("grid").addEventListener("click", function (e) {
+  var b = e.target.closest(".day"); if (!b) return;
+  var n = +b.dataset.n, i = done.indexOf(n);
+  if (i > -1) done.splice(i, 1); else { done.push(n); pop(b); }
+  save(); render();
+  try { navigator.vibrate && navigator.vibrate(10); } catch (x) {}
+});
+
+function footDefault() {
+  $("foot").innerHTML = '<button id="reset">Nulstil</button><button id="demo">Indlæs eksempeldata</button>';
+  $("reset").onclick = ask;
+  $("demo").onclick = function () { done = SEED.slice(); lastLevel = null; save(); render(); };
+}
+function ask() {
+  $("foot").innerHTML = '<span>Slet alle afkrydsninger?</span><button class="danger" id="yes">Ja, nulstil</button><button id="no">Annuller</button>';
+  $("yes").onclick = function () { done = []; lastLevel = null; save(); render(); footDefault(); $("reset").focus(); };
+  $("no").onclick = function () { footDefault(); $("reset").focus(); };
+  $("no").focus();
+}
+footDefault();
+render();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+}
+</script>
+</body>
+</html>

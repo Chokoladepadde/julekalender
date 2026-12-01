@@ -1,1 +1,17 @@
-{"id":"./","name":"Julekalenderløbet 2026","short_name":"Juleløb","lang":"da","start_url":"./","scope":"./","display":"standalone","background_color":"#102e27","theme_color":"#102e27","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}]}
+{
+  "name": "Julekalenderløbet",
+  "short_name": "Juleløb",
+  "description": "Kryds de 24 distancer af i julekalenderløbet.",
+  "lang": "da",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#10261F",
+  "theme_color": "#10261F",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
