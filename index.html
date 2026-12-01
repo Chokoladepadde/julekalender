@@ -128,7 +128,7 @@ h1 span { color: var(--red); }
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-var KEY = "jkl-kalender-v1", SEED = [4, 5, 10, 11, 16, 22];
+var KEY = "jkl-kalender-v1";
 var LEVELS = [
   { km: 0, name: "Pebernød", em: "🍪" }, { km: 20, name: "Nisse", em: "🧝" }, { km: 60, name: "Rensdyr", em: "🦌" },
   { km: 120, name: "Julemand", em: "🎅" }, { km: 200, name: "Julestjerne", em: "⭐" }, { km: 300, name: "Legende", em: "👑" }
@@ -201,9 +201,8 @@ $("grid").addEventListener("click", function (e) {
 });
 
 function footDefault() {
-  $("foot").innerHTML = '<button id="reset">Nulstil</button><button id="demo">Indlæs eksempeldata</button>';
+  $("foot").innerHTML = '<button id="reset">Nulstil</button>';
   $("reset").onclick = ask;
-  $("demo").onclick = function () { done = SEED.slice(); lastLevel = null; save(); render(); };
 }
 function ask() {
   $("foot").innerHTML = '<span>Slet alle afkrydsninger?</span><button class="danger" id="yes">Ja, nulstil</button><button id="no">Annuller</button>';
