@@ -248,45 +248,80 @@ function toast(msg) {
   var t = $("toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("show"); }, 2600);
 }
-/* Lyde laves i browseren (ingen lydfiler): et klokke-pling ved afkrydsning og en stjerne-kaskade ved nyt niveau. */
-var ac = null, SOUND = get("jkl-sound") !== "off";
+/* Lyde laves i browseren (ingen lydfiler). Hver emoji, der flyver op, har sin egen lyd. Nyt niveau giver et stjerneskud. */
+var ac = null, master, wet, NOISE, SOUND = get("jkl-sound") !== "off";
 function audio() {
   if (!SOUND) return null;
   try {
-    if (!ac) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = new C(); }
+    if (!ac) {
+      var C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+      ac = new C();
+      master = ac.createGain(); master.gain.value = 0.9; master.connect(ac.destination);
+      // Lidt rumklang, så klokker og spilledåse klinger ud.
+      var conv = ac.createConvolver(), len = ac.sampleRate * 1.8, b = ac.createBuffer(2, len, ac.sampleRate);
+      for (var ch = 0; ch < 2; ch++) { var d = b.getChannelData(ch); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+      conv.buffer = b; wet = ac.createGain(); wet.gain.value = 0.22; wet.connect(conv); conv.connect(master);
+    }
     if (ac.state === "suspended") ac.resume();
     return ac;
   } catch (e) { return null; }
 }
-function bell(c, t, freq, dur, vol) {
-  // Grundtone + en svag, uharmonisk overtone giver en klokkeagtig klang.
-  var g = c.createGain(), o = c.createOscillator(), o2 = c.createOscillator(), g2 = c.createGain();
-  o.type = "sine"; o.frequency.value = freq;
-  o2.type = "sine"; o2.frequency.value = freq * 2.76; g2.gain.value = 0.22;
-  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(c.destination);
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+function out(node, rev) { node.connect(master); if (rev) node.connect(wet); }
+function env(g, t, vol, dur) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
+function partial(t, f, dur, vol, type, rev) {
+  var o = ac.createOscillator(), g = ac.createGain();
+  o.type = type || "sine"; o.frequency.value = f; env(g, t, vol, dur);
+  o.connect(g); out(g, rev); o.start(t); o.stop(t + dur + 0.05);
 }
-function pling() {
-  var c = audio(); if (!c) return;
-  var t = c.currentTime + 0.01;
-  bell(c, t, 1318.5, 0.5, 0.2);          // E6
-  bell(c, t + 0.06, 1975.5, 0.35, 0.07); // B6, lille efterklang
+function bell(t, f, dur, vol, parts, rev) { parts.forEach(function (p) { partial(t, f * p[0], dur * (p[2] || 1), vol * p[1], "sine", rev); }); }
+function noise(t, dur, vol, freq, q, rev) {
+  if (!NOISE) { NOISE = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); var d = NOISE.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  var s = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = NOISE; bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = q; env(g, t, vol, dur);
+  s.connect(bp); bp.connect(g); out(g, rev); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
 }
-function star() {
+function jingle(t, vol) { // én rystelse med slædebjælder
+  for (var k = 0; k < 3; k++) {
+    var tt = t + k * 0.028 + Math.random() * 0.01;
+    [2900, 3700, 4600, 5800].forEach(function (f) { partial(tt, f * (0.97 + Math.random() * 0.06), 0.22, vol * 0.25, "sine", true); });
+    noise(tt, 0.09, vol * 0.6, 7500, 1.2, true);
+  }
+}
+var MB = [[1, 1], [2, 0.18, 0.6], [3, 0.08, 0.4]];
+function musicbox(t, f, vol) { bell(t, f, 1.1, vol, MB, true); partial(t, f * 4, 0.05, vol * 0.15, "triangle", false); }
+var CHURCH = [[0.5, 0.25, 1.3], [1, 0.5], [1.19, 0.28, 0.8], [1.5, 0.2, 0.7], [2, 0.32, 0.6], [2.52, 0.12, 0.5], [3, 0.1, 0.4]];
+var PENTA = [1046.5, 1174.7, 1318.5, 1568, 1760, 2093, 2349.3, 2637];
+
+var TICK = {
+  "🎄": function (t) { musicbox(t, PENTA[(done.length + 7) % PENTA.length], 0.22); },               // spilledåse, et trin op pr. tur
+  "⭐": function (t) { [3136, 4186, 5274].forEach(function (f, i) { partial(t + i * 0.06, f, 0.4, 0.06, "sine", true); }); bell(t, 2093, 0.6, 0.08, MB, true); }, // glimt
+  "🍪": function (t) { [0, 0.06, 0.13].forEach(function (d) { noise(t + d, 0.05 + Math.random() * 0.03, 0.35, 1800 + Math.random() * 1400, 0.8, false); }); }, // knas
+  "❄️": function (t) { [2637, 3520, 4699].forEach(function (f, i) { partial(t + i * 0.03, f, 0.9, 0.05, "sine", true); }); noise(t, 0.4, 0.03, 9000, 0.7, true); }, // isklang
+  "🎁": function (t) { // "pop" når gaven åbnes, og en lille tone bagefter
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(300, t + 0.08); env(g, t, 0.25, 0.12);
+    o.connect(g); out(g, false); o.start(t); o.stop(t + 0.15);
+    musicbox(t + 0.07, 1568, 0.14);
+  },
+  "🔔": function (t) { bell(t, 1046.5, 1.4, 0.16, CHURCH, true); },                                     // kirkeklokke
+  "🦌": function (t) { jingle(t, 0.22); jingle(t + 0.11, 0.15); }                                        // slædebjælder
+};
+function tickSound(em) { var c = audio(); if (!c) return; (TICK[em] || TICK["🎄"])(c.currentTime + 0.01); }
+function star() { // stjerneskud
   var c = audio(); if (!c) return;
   var t = c.currentTime + 0.18;
-  [1046.5, 1318.5, 1568, 2093, 2637].forEach(function (f, i) { bell(c, t + i * 0.07, f, 0.8, 0.14); }); // C-dur op
-  [3136, 3951, 3520, 4186].forEach(function (f, i) { bell(c, t + 0.4 + i * 0.08, f, 0.4, 0.05); });   // glimt
+  PENTA.concat([3136, 3520, 4186]).forEach(function (f, i) { bell(t + i * 0.04, f, 0.5, 0.08, MB, true); });
+  jingle(t + 0.45, 0.14);
+  [4186, 5274, 4699].forEach(function (f, i) { partial(t + 0.6 + i * 0.09, f, 0.3, 0.04, "sine", true); });
 }
 function pop(tile) {
   var r = tile.getBoundingClientRect(), s = document.createElement("span");
   s.className = "fx"; s.setAttribute("aria-hidden", "true");
-  s.textContent = FX[Math.floor(Math.random() * FX.length)];
+  var em = FX[Math.floor(Math.random() * FX.length)];
+  s.textContent = em;
   s.style.left = (r.left + r.width / 2) + "px"; s.style.top = (r.top + r.height / 2) + "px";
   document.body.appendChild(s); setTimeout(function () { s.remove(); }, 950);
+  return em;
 }
 
 /* ---------- Mine løb ---------- */
@@ -330,7 +365,7 @@ function render() {
 $("grid").addEventListener("click", function (e) {
   var b = e.target.closest(".day"); if (!b) return;
   var n = +b.dataset.n, i = done.indexOf(n);
-  if (i > -1) done.splice(i, 1); else { done.push(n); pop(b); pling(); }
+  if (i > -1) done.splice(i, 1); else { done.push(n); tickSound(pop(b)); }
   done.sort(function (a, c) { return a - c; });
   put(KEY, JSON.stringify(done)); render(); queuePush();
   try { navigator.vibrate && navigator.vibrate(10); } catch (x) {}
@@ -345,7 +380,7 @@ function footDefault() {
   $("snd").onclick = function () {
     SOUND = !SOUND; put("jkl-sound", SOUND ? null : "off");
     footDefault(); $("snd").focus();
-    if (SOUND) pling();
+    if (SOUND) tickSound("🔔");
   };
   if ($("rename")) $("rename").onclick = function () { if (me.name) openSheet(true); else join(); };
   if ($("leave")) $("leave").onclick = askLeave;

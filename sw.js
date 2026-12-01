@@ -1,5 +1,5 @@
 // Gør appen brugbar uden net: appens egne filer gemmes ved installation, skrifttyper gemmes første gang de hentes.
-const CACHE = "juleloeb-v9";
+const CACHE = "juleloeb-v10";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon-32.png"];
 
 self.addEventListener("install", (e) => {
