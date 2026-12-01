@@ -250,13 +250,6 @@ var h = "";
 for (var n = 1; n <= 24; n++) h += '<button class="day" data-n="' + n + '" aria-pressed="false" aria-label="' + n + ' kilometer"><span class="n num">' + n + '</span><span class="ck">' + CHECK + "</span></button>";
 $("grid").innerHTML = h;
 
-function myPlace() {
-  if (!ONLINE || !me.name || !board) return null;
-  var rows = ranked();
-  for (var i = 0; i < rows.length; i++) if (rows[i].id === me.id) return { pos: i + 1, of: rows.length };
-  return null;
-}
-
 function render() {
   var km = sumKm(done), li = levelIdx(km);
   var lv = LEVELS[li], nx = LEVELS[li + 1];
@@ -277,8 +270,6 @@ function render() {
   if (turns === 0) s = "Alle 24 ture er løbet. <b>Glædelig jul.</b>";
   else if (done.length === 0) s = "Tryk på en distance, når du har løbet den. 300 km fordelt på 24 ture er <b>12,5 km pr. tur</b> i snit.";
   else s = "Du mangler <b>" + turns + (turns === 1 ? " tur" : " ture") + "</b> og " + kmLeft + " km. Det er <b>" + fmt(kmLeft / turns) + " km pr. tur</b> i snit.";
-  var p = myPlace();
-  if (p && p.of > 1) s += " Du ligger <b>nr. " + p.pos + "</b> af " + p.of + ".";
   $("sum").innerHTML = s;
   $("next").textContent = nx ? (nx.km - km) + " km til " + nx.name : "Højeste niveau";
 
