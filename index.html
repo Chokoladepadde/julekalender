@@ -17,14 +17,14 @@
 :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 html { -webkit-text-size-adjust: 100%; }
 body { overscroll-behavior-y: none; }
-</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=Outfit:wght@300;400;500&display=swap">
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Petrona:ital,wght@0,500;0,600;1,500&family=Outfit:wght@300;400;500&display=swap">
 <style>
 /* Én kolonne på mørk gran: titel, ring + niveau, én sætning om resten, niveau-stige, 4×6 felter. Ingen kort, ingen små overskrifter. */
 :root {
   --bg: #10261F; --text: #F3EBD6; --muted: #9DB3A8; --line: #254238; --tile-dim: #567A6C;
   --cream: #F8F0DC; --ink: #1B3A30; --done: #2F5E40;
   --gold: #D9B76A; --danger: #E0968C; --red: #E0645A; --red-deep: #B23B33;
-  --serif: "Fraunces", Georgia, serif; --sans: "Outfit", system-ui, sans-serif;
+  --serif: "Petrona", Georgia, serif; --sans: "Outfit", system-ui, sans-serif;
   --out: cubic-bezier(.16, 1, .3, 1);
   color-scheme: dark;
 }
@@ -48,7 +48,7 @@ h1 span { color: var(--red); }
 .ring .t { stroke: var(--line); }
 .ring .f { stroke: var(--red); stroke-linecap: round; transition: stroke-dashoffset .9s var(--out); }
 .ring .mid { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
-.ring .big { font-family: var(--serif); font-size: 40px; font-weight: 500; line-height: .9; }
+.ring .big { font-family: var(--serif); font-size: 40px; font-weight: 600; line-height: .9; font-variant-numeric: lining-nums; }
 .ring .of { font-size: 13px; color: var(--muted); margin-top: 4px; }
 .lv { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .name { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 30px; line-height: 1; color: var(--text); }
@@ -82,7 +82,7 @@ h1 span { color: var(--red); }
 .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 28px; }
 .day { position: relative; aspect-ratio: 1; border-radius: 14px; background: var(--cream); color: var(--ink); display: grid; place-items: center; transition: transform .15s var(--out), background-color .3s var(--out), color .3s var(--out); }
 .day:active { transform: scale(.94); }
-.day .n { font-family: var(--serif); font-size: 36px; font-weight: 500; line-height: 1; }
+.day .n { font-family: var(--serif); font-size: 36px; font-weight: 600; line-height: 1; font-variant-numeric: lining-nums; }
 .day .ck { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 50%; background: var(--gold); display: grid; place-items: center; opacity: 0; transform: scale(.3); transition: opacity .2s, transform .45s var(--out); }
 .day .ck svg { width: 12px; height: 12px; }
 .day.on { background: var(--done); color: var(--cream); }
