@@ -248,7 +248,7 @@ function toast(msg) {
   var t = $("toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("show"); }, 2600);
 }
-/* Lyde laves i browseren (ingen lydfiler). Hver emoji, der flyver op, har sin egen lyd. Nyt niveau giver et stjerneskud. */
+/* Lyde laves i browseren (ingen lydfiler). Afkrydsning spiller næste tone i "Glade jul". Nyt niveau giver et stjerneskud. */
 var ac = null, master, wet, NOISE, SOUND = get("jkl-sound") !== "off";
 function audio() {
   if (!SOUND) return null;
@@ -291,29 +291,22 @@ var MB = [[1, 1], [2, 0.18, 0.6], [3, 0.08, 0.4]];
 function musicbox(t, f, vol) { bell(t, f, 1.1, vol, MB, true); partial(t, f * 4, 0.05, vol * 0.15, "triangle", false); }
 var CHURCH = [[0.5, 0.25, 1.3], [1, 0.5], [1.19, 0.28, 0.8], [1.5, 0.2, 0.7], [2, 0.32, 0.6], [2.52, 0.12, 0.5], [3, 0.1, 0.4]];
 var PENTA = [1046.5, 1174.7, 1318.5, 1568, 1760, 2093, 2349.3, 2637];
-function marimba(t, f, vol) { partial(t, f, 0.35, vol, "sine", true); partial(t, f * 4, 0.08, vol * 0.12, "sine", false); }
-function softJingle(t, vol) { // rene, stemte klokketoner uden støj, så det ikke skratter
-  [2093, 2637, 3136, 2349.3].forEach(function (f, i) {
-    var tt = t + i * 0.022 + Math.random() * 0.008, ff = f * (0.995 + Math.random() * 0.01);
-    partial(tt, ff, 0.45, vol * 0.3, "sine", true); partial(tt, ff * 2.4, 0.15, vol * 0.06, "sine", true);
-  });
+/* Hver afkrydsning spiller næste tone i "Glade jul" på spilledåse. Trykker man hurtigt efter hinanden, bliver det til melodien.
+   Efter MELODY_MAX toner, eller efter en pause, starter den forfra. */
+var G4 = 392, A4 = 440, B4 = 493.9, C5 = 523.25, D5 = 587.3, E4 = 329.6;
+var MELODY = [ // "Gla-de jul, de-ji-ge jul, en-gle da-ler ned i skjul"
+  G4, A4, G4, E4, G4, A4, G4, E4, D5, D5, B4, C5, C5, G4
+].map(function (f) { return f * 2; }); // en oktav op, så det klinger som en spilledåse
+var MELODY_MAX = MELODY.length, MELODY_PAUSE = 4000;
+var melodyStep = 0, melodyAt = 0;
+function tickSound() {
+  var c = audio(); if (!c) return;
+  var now = Date.now();
+  if (now - melodyAt > MELODY_PAUSE || melodyStep >= MELODY_MAX) melodyStep = 0;
+  melodyAt = now;
+  musicbox(c.currentTime + 0.01, MELODY[melodyStep], 0.22);
+  melodyStep++;
 }
-
-var TICK = {
-  "🎄": function (t) { musicbox(t, PENTA[(done.length + 7) % PENTA.length], 0.22); },               // spilledåse, et trin op pr. tur
-  "⭐": function (t) { [3136, 4186, 5274].forEach(function (f, i) { partial(t + i * 0.06, f, 0.4, 0.06, "sine", true); }); bell(t, 2093, 0.6, 0.08, MB, true); }, // glimt
-  "🍪": function (t) { marimba(t, 880, 0.2); marimba(t + 0.11, 659.25, 0.16); },                   // tok-tok på kagedåsen
-  "❄️": function (t) { [2637, 3520, 4699].forEach(function (f, i) { partial(t + i * 0.03, f, 0.9, 0.05, "sine", true); }); noise(t, 0.4, 0.03, 9000, 0.7, true); }, // isklang
-  "🎁": function (t) { // "pop" når gaven åbnes, og en lille tone bagefter
-    var o = ac.createOscillator(), g = ac.createGain();
-    o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(300, t + 0.08); env(g, t, 0.25, 0.12);
-    o.connect(g); out(g, false); o.start(t); o.stop(t + 0.15);
-    musicbox(t + 0.07, 1568, 0.14);
-  },
-  "🔔": function (t) { bell(t, 1046.5, 1.4, 0.16, CHURCH, true); },                                     // kirkeklokke
-  "🦌": function (t) { softJingle(t, 0.16); softJingle(t + 0.14, 0.11); }                                // bløde slædebjælder
-};
-function tickSound(em) { var c = audio(); if (!c) return; (TICK[em] || TICK["🎄"])(c.currentTime + 0.01); }
 function star() { // stjerneskud
   var c = audio(); if (!c) return;
   var t = c.currentTime + 0.18;
@@ -372,7 +365,7 @@ function render() {
 $("grid").addEventListener("click", function (e) {
   var b = e.target.closest(".day"); if (!b) return;
   var n = +b.dataset.n, i = done.indexOf(n);
-  if (i > -1) done.splice(i, 1); else { done.push(n); tickSound(pop(b)); }
+  if (i > -1) done.splice(i, 1); else { done.push(n); pop(b); tickSound(); }
   done.sort(function (a, c) { return a - c; });
   put(KEY, JSON.stringify(done)); render(); queuePush();
   try { navigator.vibrate && navigator.vibrate(10); } catch (x) {}
@@ -387,7 +380,7 @@ function footDefault() {
   $("snd").onclick = function () {
     SOUND = !SOUND; put("jkl-sound", SOUND ? null : "off");
     footDefault(); $("snd").focus();
-    if (SOUND) tickSound("🔔");
+    if (SOUND) tickSound();
   };
   if ($("rename")) $("rename").onclick = function () { if (me.name) openSheet(true); else join(); };
   if ($("leave")) $("leave").onclick = askLeave;
