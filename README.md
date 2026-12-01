@@ -20,5 +20,6 @@ En lille app til julekalenderløbet: løb alle distancer fra 1 til 24 km i decem
 - `manifest.webmanifest`: navn, farver og ikoner til installation
 - `sw.js`: gemmer appen til brug uden net
 - `icons/`: app-ikoner
+- `supabase.sql`: tabel og regler til den fælles rangliste under "Alle" (køres én gang i Supabase)
 
 Den tidligere version ligger på branchen `legacy-chatgpt`.

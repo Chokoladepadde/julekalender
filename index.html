@@ -13,25 +13,25 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Petrona:ital,wght@0,500;0,600;1,500&family=Outfit:wght@300;400;500&display=swap">
 <style>
-:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
-html { -webkit-text-size-adjust: 100%; }
-body { overscroll-behavior-y: none; }
-</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Petrona:ital,wght@0,500;0,600;1,500&family=Outfit:wght@300;400;500&display=swap">
-<style>
-/* Én kolonne på mørk gran: titel, ring + niveau, én sætning om resten, niveau-stige, 4×6 felter. Ingen kort, ingen små overskrifter. */
+/* Én kolonne på mørk gran. To visninger: "Mine løb" (ring, niveau, 4×6 felter) og "Alle" (rangliste). Fane-bjælke i bunden. Ingen kort, ingen små overskrifter. */
 :root {
-  --bg: #10261F; --text: #F3EBD6; --muted: #9DB3A8; --line: #254238; --tile-dim: #567A6C;
+  --bg: #10261F; --raise: #16312A; --text: #F3EBD6; --muted: #9DB3A8; --line: #254238; --tile-dim: #567A6C;
   --cream: #F8F0DC; --ink: #1B3A30; --done: #2F5E40;
   --gold: #D9B76A; --danger: #E0968C; --red: #E0645A; --red-deep: #B23B33;
   --serif: "Petrona", Georgia, serif; --sans: "Outfit", system-ui, sans-serif;
   --out: cubic-bezier(.16, 1, .3, 1);
+  --tabs: 64px;
   color-scheme: dark;
+  padding-top: env(safe-area-inset-top, 0px);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html { background: var(--bg); }
-body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 16px; font-weight: 300; line-height: 1.45;
+[hidden] { display: none !important; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 16px; font-weight: 300; line-height: 1.45; overscroll-behavior-y: none;
   padding-block: 28px 40px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); -webkit-user-select: none; user-select: none; }
+body.has-tabs { padding-bottom: calc(var(--tabs) + 32px + env(safe-area-inset-bottom, 0px)); }
 ::selection { background: var(--gold); color: var(--ink); }
 .app { max-width: 440px; margin: 0 auto; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
@@ -74,6 +74,7 @@ h1 span { color: var(--red); }
 /* Charme: emoji der flyver op fra feltet, og et skilt ved nyt niveau */
 .fx { position: fixed; z-index: 30; font-size: 26px; pointer-events: none; transform: translate(-50%, -50%); animation: fx .9s var(--out) forwards; }
 .toast { position: fixed; z-index: 40; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 24px); opacity: 0; background: var(--red-deep); color: var(--cream); padding: 12px 20px; border-radius: 99px; font-weight: 400; white-space: nowrap; pointer-events: none; transition: opacity .3s var(--out), transform .5s var(--out); }
+.has-tabs .toast { bottom: calc(var(--tabs) + 14px + env(safe-area-inset-bottom, 0px)); }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 @keyframes fx { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.5); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -190%) scale(1.15); } }
 @keyframes up { 0% { transform: scale(.6); } 60% { transform: scale(1.15); } 100% { transform: none; } }
@@ -89,8 +90,46 @@ h1 span { color: var(--red); }
 .day.on .ck { opacity: 1; transform: none; }
 
 .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin-top: 30px; font-size: 14px; color: var(--muted); }
+.foot b { color: var(--text); font-weight: 500; }
 .foot button { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); min-height: 44px; }
 .foot .danger { color: var(--danger); text-decoration-color: currentColor; }
+
+/* Rangliste */
+.board { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.row { display: grid; grid-template-columns: 30px 1fr auto; grid-template-areas: "pos who km" "pos bar bar"; gap: 6px 12px; align-items: center; padding: 14px 12px; margin: 0 -12px; border-radius: 16px; }
+.row.me { background: var(--raise); }
+.row .pos { grid-area: pos; align-self: start; font-family: var(--serif); font-weight: 600; font-size: 22px; line-height: 1.15; color: var(--muted); font-variant-numeric: lining-nums; text-align: center; }
+.row:nth-child(1) .pos { color: var(--gold); }
+.row .who { grid-area: who; min-width: 0; }
+.row .nm { font-weight: 500; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .nm small { font-weight: 300; font-size: 14px; color: var(--muted); }
+.row .rank { font-size: 14px; color: var(--muted); margin-top: 1px; }
+.row .kmv { grid-area: km; align-self: start; font-family: var(--serif); font-weight: 600; font-size: 24px; line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; }
+.row .kmv small { font-family: var(--sans); font-weight: 300; font-size: 13px; color: var(--muted); margin-left: 2px; }
+.row .bar { grid-area: bar; height: 4px; margin-top: 4px; }
+.status { margin-top: 18px; font-size: 13px; color: var(--muted); }
+.empty { margin-top: 24px; color: var(--muted); }
+
+/* Fane-bjælke */
+.tabs { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; background: var(--bg); border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.tabs .in { max-width: 440px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; height: var(--tabs); }
+.tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; color: var(--muted); }
+.tab svg { width: 24px; height: 24px; }
+.tab[aria-selected="true"] { color: var(--text); font-weight: 500; }
+.tab[aria-selected="true"] svg { color: var(--gold); }
+
+/* Navne-ark */
+.veil { position: fixed; inset: 0; z-index: 50; background: rgba(5, 14, 11, .7); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: 100%; max-width: 480px; background: var(--raise); border-radius: 24px 24px 0 0; padding: 28px 22px calc(24px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 14px; animation: rise .5s var(--out); }
+.sheet h2 { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 30px; line-height: 1.05; margin: 0; }
+.sheet p { margin: 0; color: var(--muted); }
+.sheet input { font: inherit; font-size: 18px; font-weight: 400; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; width: 100%; -webkit-user-select: text; user-select: text; }
+.sheet input:focus { outline: none; border-color: var(--gold); }
+.sheet .go { height: 54px; border-radius: 14px; background: var(--cream); color: var(--ink); font-weight: 500; font-size: 17px; }
+.sheet .go:disabled { opacity: .4; }
+.sheet .later { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); min-height: 44px; font-size: 14px; }
+@keyframes rise { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01s !important; animation: none !important; } .fx { display: none; } }
 @media (max-width: 360px) { .over { grid-template-columns: 1fr; justify-items: start; } }
@@ -101,40 +140,99 @@ h1 span { color: var(--red); }
 <main class="app">
   <h1>Julekalender<span>løbet</span></h1>
 
-  <section class="over" aria-label="Overblik">
-    <div class="ring">
-      <svg viewBox="0 0 120 120" aria-hidden="true">
-        <circle class="t" cx="60" cy="60" r="53" fill="none" stroke-width="8"/>
-        <circle class="f" id="ringF" cx="60" cy="60" r="53" fill="none" stroke-width="8" stroke-dasharray="333" stroke-dashoffset="333"/>
-      </svg>
-      <div class="mid"><div class="big num" id="cnt">0</div><div class="of">af 24 ture</div></div>
+  <section id="vMe" aria-label="Mine løb">
+    <div class="over">
+      <div class="ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="t" cx="60" cy="60" r="53" fill="none" stroke-width="8"/>
+          <circle class="f" id="ringF" cx="60" cy="60" r="53" fill="none" stroke-width="8" stroke-dasharray="333" stroke-dashoffset="333"/>
+        </svg>
+        <div class="mid"><div class="big num" id="cnt">0</div><div class="of">af 24 ture</div></div>
+      </div>
+      <div class="lv">
+        <div class="name" id="lvName"></div>
+        <div class="km"><b class="num" id="km">0</b> af 300 km</div>
+        <div class="bar" role="progressbar" aria-label="Kilometer løbet" aria-valuemin="0" aria-valuemax="300" id="bar"><i id="fill"></i></div>
+        <div class="km" id="next"></div>
+      </div>
     </div>
-    <div class="lv">
-      <div class="name" id="lvName"></div>
-      <div class="km"><b class="num" id="km">0</b> af 300 km</div>
-      <div class="bar" role="progressbar" aria-label="Kilometer løbet" aria-valuemin="0" aria-valuemax="300" id="bar"><i id="fill"></i></div>
-      <div class="km" id="next"></div>
-    </div>
+
+    <p class="sum" id="sum"></p>
+
+    <div class="ladder" id="ladder" role="list" aria-label="Niveauer"></div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="foot" id="foot"></div>
   </section>
 
-  <p class="sum" id="sum"></p>
-
-  <div class="ladder" id="ladder" role="list" aria-label="Niveauer"></div>
-
-  <div class="grid" id="grid"></div>
-
-  <div class="foot" id="foot"></div>
+  <section id="vAll" aria-label="Alle løbere" hidden>
+    <p class="sum" id="allSum"></p>
+    <ol class="board" id="board"></ol>
+    <p class="status" id="status"></p>
+  </section>
 </main>
+
+<nav class="tabs" id="tabs" role="tablist" aria-label="Visning" hidden>
+  <div class="in">
+    <button class="tab" role="tab" id="tMe" aria-controls="vMe" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>
+      Mine løb
+    </button>
+    <button class="tab" role="tab" id="tAll" aria-controls="vAll" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9.5" r="2.6"/><path d="M15.5 14.2c2.5-.3 4.4 1.2 5 4.3"/></svg>
+      Alle
+    </button>
+  </div>
+</nav>
+
+<div class="veil" id="veil" hidden>
+  <form class="sheet" id="nameForm" autocomplete="off">
+    <h2 id="sheetTitle">Hvad hedder du?</h2>
+    <p>Navnet står ud for dine kilometer, når de andre kigger under Alle.</p>
+    <label for="nameIn" class="sr" hidden>Dit navn</label>
+    <input id="nameIn" name="nameIn" maxlength="24" placeholder="Dit navn" enterkeyhint="done" aria-labelledby="sheetTitle">
+    <button class="go" id="nameGo" type="submit" disabled>Fortsæt</button>
+    <button class="later" id="nameLater" type="button">Ikke nu</button>
+  </form>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
+/* ---------- Fælles database (Supabase). Nøglen er den offentlige "publishable" nøgle; reglerne i supabase.sql styrer adgangen. ---------- */
+var SB = { url: "https://fyhixayprbgbyeuhuyrw.supabase.co", key: "sb_publishable_tTgKUXBKyz_IbrCkID6DPA_FR32k9nN" };
+try { var dev = JSON.parse(localStorage.getItem("jkl-sb-dev")); if (dev && dev.url) SB = dev; } catch (e) {} // kun til test
+var ONLINE = !!(SB.url && SB.key);
+
 var KEY = "jkl-kalender-v1";
 var LEVELS = [
   { km: 0, name: "Pebernød", em: "🍪" }, { km: 20, name: "Nisse", em: "🧝" }, { km: 60, name: "Rensdyr", em: "🦌" },
   { km: 120, name: "Julemand", em: "🎅" }, { km: 200, name: "Julestjerne", em: "⭐" }, { km: 300, name: "Legende", em: "👑" }
 ];
 var FX = ["🎄", "⭐", "🍪", "❄️", "🎁", "🔔", "🦌"];
+var CHECK = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.8 7.4l2.8 2.8 5.6-6.4" fill="none" stroke="#1B3A30" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 var lastLevel = null, toastT;
+
+function $(id) { return document.getElementById(id); }
+function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function put(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+function fmt(x) { return (Math.round(x * 10) / 10).toString().replace(".", ","); }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function sumKm(arr) { var k = 0; arr.forEach(function (d) { k += d; }); return k; }
+function levelIdx(km) { var li = 0; LEVELS.forEach(function (l, i) { if (km >= l.km) li = i; }); return li; }
+function uuid() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === "x" ? r : (r & 3 | 8)).toString(16); });
+}
+
+var done; try { done = JSON.parse(get(KEY)); } catch (e) {}
+if (!Array.isArray(done)) done = [];
+var me = { id: get("jkl-id"), name: get("jkl-name") || "" };
+if (!me.id) { me.id = uuid(); put("jkl-id", me.id); }
+var board = null, boardAt = null;
+try { var cached = JSON.parse(get("jkl-board")); if (cached) { board = cached.rows; boardAt = cached.at; } } catch (e) {}
+
 function toast(msg) {
   var t = $("toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("show"); }, 2600);
@@ -146,21 +244,21 @@ function pop(tile) {
   s.style.left = (r.left + r.width / 2) + "px"; s.style.top = (r.top + r.height / 2) + "px";
   document.body.appendChild(s); setTimeout(function () { s.remove(); }, 950);
 }
-var CHECK = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.8 7.4l2.8 2.8 5.6-6.4" fill="none" stroke="#1B3A30" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-var done; try { done = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-if (!Array.isArray(done)) done = [];
-function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
-function $(id) { return document.getElementById(id); }
-function fmt(x) { return (Math.round(x * 10) / 10).toString().replace(".", ","); }
-
+/* ---------- Mine løb ---------- */
 var h = "";
 for (var n = 1; n <= 24; n++) h += '<button class="day" data-n="' + n + '" aria-pressed="false" aria-label="' + n + ' kilometer"><span class="n num">' + n + '</span><span class="ck">' + CHECK + "</span></button>";
 $("grid").innerHTML = h;
 
+function myPlace() {
+  if (!ONLINE || !me.name || !board) return null;
+  var rows = ranked();
+  for (var i = 0; i < rows.length; i++) if (rows[i].id === me.id) return { pos: i + 1, of: rows.length };
+  return null;
+}
+
 function render() {
-  var km = 0; done.forEach(function (d) { km += d; });
-  var li = 0; LEVELS.forEach(function (l, i) { if (km >= l.km) li = i; });
+  var km = sumKm(done), li = levelIdx(km);
   var lv = LEVELS[li], nx = LEVELS[li + 1];
   var turns = 24 - done.length, kmLeft = 300 - km;
 
@@ -179,6 +277,8 @@ function render() {
   if (turns === 0) s = "Alle 24 ture er løbet. <b>Glædelig jul.</b>";
   else if (done.length === 0) s = "Tryk på en distance, når du har løbet den. 300 km fordelt på 24 ture er <b>12,5 km pr. tur</b> i snit.";
   else s = "Du mangler <b>" + turns + (turns === 1 ? " tur" : " ture") + "</b> og " + kmLeft + " km. Det er <b>" + fmt(kmLeft / turns) + " km pr. tur</b> i snit.";
+  var p = myPlace();
+  if (p && p.of > 1) s += " Du ligger <b>nr. " + p.pos + "</b> af " + p.of + ".";
   $("sum").innerHTML = s;
   $("next").textContent = nx ? (nx.km - km) + " km til " + nx.name : "Højeste niveau";
 
@@ -196,22 +296,144 @@ $("grid").addEventListener("click", function (e) {
   var b = e.target.closest(".day"); if (!b) return;
   var n = +b.dataset.n, i = done.indexOf(n);
   if (i > -1) done.splice(i, 1); else { done.push(n); pop(b); }
-  save(); render();
+  done.sort(function (a, c) { return a - c; });
+  put(KEY, JSON.stringify(done)); render(); queuePush();
   try { navigator.vibrate && navigator.vibrate(10); } catch (x) {}
 });
 
 function footDefault() {
-  $("foot").innerHTML = '<button id="reset">Nulstil</button>';
+  var who = ONLINE && me.name ? '<span>Du hedder <b>' + esc(me.name) + '</b></span><button id="rename">Skift navn</button>' : (ONLINE ? '<button id="rename">Vælg navn</button>' : "");
+  $("foot").innerHTML = who + '<button id="reset">Nulstil</button>';
   $("reset").onclick = ask;
+  if ($("rename")) $("rename").onclick = function () { openSheet(true); };
 }
 function ask() {
   $("foot").innerHTML = '<span>Slet alle afkrydsninger?</span><button class="danger" id="yes">Ja, nulstil</button><button id="no">Annuller</button>';
-  $("yes").onclick = function () { done = []; lastLevel = null; save(); render(); footDefault(); $("reset").focus(); };
+  $("yes").onclick = function () { done = []; lastLevel = null; put(KEY, JSON.stringify(done)); render(); queuePush(); footDefault(); $("reset").focus(); };
   $("no").onclick = function () { footDefault(); $("reset").focus(); };
   $("no").focus();
 }
+
+/* ---------- Synkronisering ---------- */
+function headers(extra) {
+  var hd = { apikey: SB.key, "Content-Type": "application/json" };
+  if (/^eyJ/.test(SB.key)) hd.Authorization = "Bearer " + SB.key; // ældre anon-nøgle
+  for (var k in extra) hd[k] = extra[k];
+  return hd;
+}
+var pushT = null;
+function queuePush() {
+  if (!ONLINE || !me.name) return;
+  put("jkl-dirty", "1");
+  clearTimeout(pushT); pushT = setTimeout(push, 600);
+}
+function push() {
+  if (!ONLINE || !me.name || get("jkl-dirty") !== "1") return;
+  fetch(SB.url + "/rest/v1/runners?on_conflict=id", {
+    method: "POST",
+    headers: headers({ Prefer: "resolution=merge-duplicates,return=minimal" }),
+    body: JSON.stringify([{ id: me.id, name: me.name, done: done }])
+  }).then(function (r) {
+    if (r.ok) { put("jkl-dirty", null); updateMine(); }
+  }).catch(function () {});
+}
+function updateMine() {
+  if (!board) return;
+  var mine = { id: me.id, name: me.name, done: done.slice(), km: sumKm(done) }, found = false;
+  board = board.map(function (r) { if (r.id === me.id) { found = true; return mine; } return r; });
+  if (!found && me.name) board.push(mine);
+  renderBoard(); render();
+}
+var pulling = false;
+function pull() {
+  if (!ONLINE || pulling) return;
+  pulling = true;
+  if (!board) $("status").textContent = "Henter løbere …";
+  fetch(SB.url + "/rest/v1/runners?select=id,name,done,km&limit=500", { headers: headers({}) })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (rows) {
+      board = rows; boardAt = Date.now();
+      put("jkl-board", JSON.stringify({ rows: rows, at: boardAt }));
+      updateMine(); renderBoard(); render();
+    })
+    .catch(function () { renderBoard(true); })
+    .then(function () { pulling = false; });
+}
+
+/* ---------- Alle ---------- */
+function ranked() {
+  var rows = (board || []).slice();
+  var mine = rows.filter(function (r) { return r.id === me.id; })[0];
+  if (mine) { mine.done = done.slice(); mine.km = sumKm(done); mine.name = me.name || mine.name; }
+  else if (me.name) rows.push({ id: me.id, name: me.name, done: done.slice(), km: sumKm(done) });
+  return rows.filter(function (r) { return r.name; }).sort(function (a, b) {
+    return b.km - a.km || (b.done || []).length - (a.done || []).length || a.name.localeCompare(b.name, "da");
+  });
+}
+function clock(t) { var d = new Date(t); return ("0" + d.getHours()).slice(-2) + "." + ("0" + d.getMinutes()).slice(-2); }
+function renderBoard(failed) {
+  var rows = ranked(), total = 0;
+  rows.forEach(function (r) { total += r.km; });
+  $("allSum").innerHTML = rows.length === 0 ? "" :
+    (rows.length === 1 ? "Du er den eneste løber indtil videre." : "<b>" + rows.length + " løbere</b> har tilsammen løbet <b>" + total + " km</b>.");
+  $("board").innerHTML = rows.map(function (r, i) {
+    var lv = LEVELS[levelIdx(r.km)], ture = (r.done || []).length, isMe = r.id === me.id;
+    return '<li class="row' + (isMe ? " me" : "") + '">' +
+      '<span class="pos">' + (i + 1) + "</span>" +
+      '<div class="who"><div class="nm">' + esc(r.name) + (isMe ? " <small>(dig)</small>" : "") + '</div><div class="rank">' + lv.em + " " + lv.name + ", " + ture + " af 24 ture</div></div>" +
+      '<div class="kmv">' + r.km + "<small>km</small></div>" +
+      '<div class="bar" aria-hidden="true"><i style="width:' + (r.km / 300 * 100) + '%"></i></div></li>';
+  }).join("");
+  var st;
+  if (!rows.length) st = board ? "Ingen har krydset løb af endnu." : "Henter løbere …";
+  else if (failed) st = "Kunne ikke hente de nyeste tal" + (boardAt ? ". Viser listen fra kl. " + clock(boardAt) + "." : ".");
+  else st = boardAt ? "Opdateret kl. " + clock(boardAt) + "." : "";
+  $("status").textContent = st;
+}
+
+/* ---------- Faner ---------- */
+var view = "me";
+function show(v) {
+  view = v;
+  $("vMe").hidden = v !== "me"; $("vAll").hidden = v !== "all";
+  $("tMe").setAttribute("aria-selected", v === "me"); $("tAll").setAttribute("aria-selected", v === "all");
+  window.scrollTo(0, 0);
+  if (v === "all") { renderBoard(); pull(); }
+}
+$("tMe").onclick = function () { show("me"); };
+$("tAll").onclick = function () { show("all"); };
+
+/* ---------- Navn ---------- */
+function openSheet(edit) {
+  $("veil").hidden = false;
+  $("nameIn").value = edit ? me.name : "";
+  $("nameGo").disabled = !$("nameIn").value.trim();
+  $("nameGo").textContent = edit ? "Gem" : "Fortsæt";
+  setTimeout(function () { $("nameIn").focus(); }, 60);
+}
+function closeSheet() { $("veil").hidden = true; }
+$("nameIn").addEventListener("input", function () { $("nameGo").disabled = !this.value.trim(); });
+$("nameForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var v = $("nameIn").value.replace(/\s+/g, " ").trim().slice(0, 24);
+  if (!v) return;
+  me.name = v; put("jkl-name", v); put("jkl-dirty", "1");
+  closeSheet(); footDefault(); push(); updateMine(); render();
+});
+$("nameLater").onclick = function () { put("jkl-name-later", "1"); closeSheet(); };
+
+/* ---------- Start ---------- */
 footDefault();
 render();
+if (ONLINE) {
+  document.body.classList.add("has-tabs");
+  $("tabs").hidden = false;
+  if (!me.name && get("jkl-name-later") !== "1") openSheet(false);
+  push(); pull();
+  window.addEventListener("online", function () { push(); pull(); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { push(); pull(); } });
+  setInterval(function () { if (!document.hidden && view === "all") pull(); }, 60000);
+}
 </script>
 <script>
 if ("serviceWorker" in navigator) {
