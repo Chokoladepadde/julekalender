@@ -1,5 +1,5 @@
 // Gør appen brugbar uden net: appens egne filer gemmes ved installation, skrifttyper gemmes første gang de hentes.
-const CACHE = "juleloeb-v6";
+const CACHE = "juleloeb-v7";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon-32.png"];
 
 self.addEventListener("install", (e) => {
@@ -17,6 +17,7 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   const isFont = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
   if (url.origin !== location.origin && !isFont) return;
+  if (url.pathname.indexOf("/rest/v1/") !== -1) return; // database-svar må aldrig komme fra cachen
 
   // Netværk først for selve siden, så opdateringer kommer med. Ellers cachen.
   if (e.request.mode === "navigate") {

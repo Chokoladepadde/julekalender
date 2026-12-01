@@ -124,6 +124,7 @@ h1 span { color: var(--red); }
 .sheet { width: 100%; max-width: 480px; background: var(--raise); border-radius: 24px 24px 0 0; padding: 28px 22px calc(24px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 14px; animation: rise .5s var(--out); }
 .sheet h2 { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 30px; line-height: 1.05; margin: 0; }
 .sheet p { margin: 0; color: var(--muted); }
+.sheet p b { color: var(--text); font-weight: 500; }
 .sheet input { font: inherit; font-size: 18px; font-weight: 400; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; width: 100%; -webkit-user-select: text; user-select: text; }
 .sheet input:focus { outline: none; border-color: var(--gold); }
 .sheet .go { height: 54px; border-radius: 14px; background: var(--cream); color: var(--ink); font-weight: 500; font-size: 17px; }
@@ -187,6 +188,13 @@ h1 span { color: var(--red); }
 </nav>
 
 <div class="veil" id="veil" hidden>
+  <div class="sheet" id="installSheet" hidden>
+    <h2>Læg den på hjemmeskærmen først</h2>
+    <p>Safari og appen på hjemmeskærmen husker hver for sig. Hvis du skriver dit navn her, kommer du på listen to gange.</p>
+    <p>Tryk på <b>Del</b> nederst i Safari, vælg <b>Føj til hjemmeskærm</b>, og åbn så Juleløb derfra.</p>
+    <button class="go" id="installOk" type="button">Det gør jeg</button>
+    <button class="later" id="installSkip" type="button">Brug den i Safari i stedet</button>
+  </div>
   <form class="sheet" id="nameForm" autocomplete="off">
     <h2 id="sheetTitle">Hvad hedder du?</h2>
     <p>Navnet står ud for dine kilometer, når de andre kigger under Alle.</p>
@@ -228,7 +236,7 @@ function uuid() {
 
 var done; try { done = JSON.parse(get(KEY)); } catch (e) {}
 if (!Array.isArray(done)) done = [];
-var me = { id: get("jkl-id"), name: get("jkl-name") || "" };
+var me = { id: get("jkl-id"), name: get("jkl-name") || "", pub: get("jkl-pub") }; // id er hemmelig, pub vises på listen
 if (!me.id) { me.id = uuid(); put("jkl-id", me.id); }
 var board = null, boardAt = null;
 try { var cached = JSON.parse(get("jkl-board")); if (cached) { board = cached.rows; boardAt = cached.at; } } catch (e) {}
@@ -293,10 +301,33 @@ $("grid").addEventListener("click", function (e) {
 });
 
 function footDefault() {
-  var who = ONLINE && me.name ? '<span>Du hedder <b>' + esc(me.name) + '</b></span><button id="rename">Skift navn</button>' : (ONLINE ? '<button id="rename">Vælg navn</button>' : "");
+  var who = "";
+  if (ONLINE && me.name) who = '<span>Du hedder <b>' + esc(me.name) + '</b></span><button id="rename">Skift navn</button><button id="leave">Fjern mig fra listen</button>';
+  else if (ONLINE) who = '<button id="rename">Kom med på listen</button>';
   $("foot").innerHTML = who + '<button id="reset">Nulstil</button>';
   $("reset").onclick = ask;
-  if ($("rename")) $("rename").onclick = function () { openSheet(true); };
+  if ($("rename")) $("rename").onclick = function () { openSheet(!!me.name); };
+  if ($("leave")) $("leave").onclick = askLeave;
+}
+function askLeave() {
+  $("foot").innerHTML = '<span>Fjern <b>' + esc(me.name) + '</b> fra listen under Alle? Dine afkrydsninger her bliver.</span><button class="danger" id="yes">Ja, fjern mig</button><button id="no">Annuller</button>';
+  $("yes").onclick = leave;
+  $("no").onclick = function () { footDefault(); $("reset").focus(); };
+  $("no").focus();
+}
+function leave() {
+  $("yes").disabled = true;
+  fetch(SB.url + "/rest/v1/rpc/jkl_delete", { method: "POST", headers: headers({}), body: JSON.stringify({ p_id: me.id }) })
+    .then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      var oldPub = me.pub;
+      me.name = ""; me.pub = null;
+      put("jkl-name", null); put("jkl-pub", null); put("jkl-dirty", null); put("jkl-name-later", "1");
+      if (board) board = board.filter(function (x) { return x.pub !== oldPub; });
+      footDefault(); renderBoard(); pull();
+      toast("Du er fjernet fra listen");
+    })
+    .catch(function () { footDefault(); toast("Kunne ikke fjerne dig. Prøv igen med net."); });
 }
 function ask() {
   $("foot").innerHTML = '<span>Slet alle afkrydsninger?</span><button class="danger" id="yes">Ja, nulstil</button><button id="no">Annuller</button>';
@@ -320,32 +351,31 @@ function queuePush() {
 }
 function push() {
   if (!ONLINE || !me.name || get("jkl-dirty") !== "1") return;
-  fetch(SB.url + "/rest/v1/runners?on_conflict=id", {
+  fetch(SB.url + "/rest/v1/rpc/jkl_save", {
     method: "POST",
-    headers: headers({ Prefer: "resolution=merge-duplicates,return=minimal" }),
-    body: JSON.stringify([{ id: me.id, name: me.name, done: done }])
+    headers: headers({}),
+    body: JSON.stringify({ p_id: me.id, p_name: me.name, p_done: done })
   }).then(function (r) {
-    if (r.ok) { put("jkl-dirty", null); updateMine(); }
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  }).then(function (pub) {
+    if (!me.name) return; // fjernet imens
+    put("jkl-dirty", null);
+    if (pub) { me.pub = pub; put("jkl-pub", pub); }
+    renderBoard();
   }).catch(function () {});
-}
-function updateMine() {
-  if (!board) return;
-  var mine = { id: me.id, name: me.name, done: done.slice(), km: sumKm(done) }, found = false;
-  board = board.map(function (r) { if (r.id === me.id) { found = true; return mine; } return r; });
-  if (!found && me.name) board.push(mine);
-  renderBoard(); render();
 }
 var pulling = false;
 function pull() {
   if (!ONLINE || pulling) return;
   pulling = true;
   if (!board) $("status").textContent = "Henter løbere …";
-  fetch(SB.url + "/rest/v1/runners?select=id,name,done,km&limit=500", { headers: headers({}) })
+  fetch(SB.url + "/rest/v1/runners?select=pub,name,done,km&limit=500", { headers: headers({}) })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (rows) {
       board = rows; boardAt = Date.now();
       put("jkl-board", JSON.stringify({ rows: rows, at: boardAt }));
-      updateMine(); renderBoard(); render();
+      renderBoard();
     })
     .catch(function () { renderBoard(true); })
     .then(function () { pulling = false; });
@@ -353,11 +383,10 @@ function pull() {
 
 /* ---------- Alle ---------- */
 function ranked() {
-  var rows = (board || []).slice();
-  var mine = rows.filter(function (r) { return r.id === me.id; })[0];
-  if (mine) { mine.done = done.slice(); mine.km = sumKm(done); mine.name = me.name || mine.name; }
-  else if (me.name) rows.push({ id: me.id, name: me.name, done: done.slice(), km: sumKm(done) });
-  return rows.filter(function (r) { return r.name; }).sort(function (a, b) {
+  // Andres rækker fra serveren; din egen række altid fra telefonen, så den er helt opdateret.
+  var rows = (board || []).filter(function (r) { return r.name && r.pub && r.pub !== me.pub; });
+  if (me.name) rows.push({ pub: me.pub, me: true, name: me.name, done: done.slice(), km: sumKm(done) });
+  return rows.sort(function (a, b) {
     return b.km - a.km || (b.done || []).length - (a.done || []).length || a.name.localeCompare(b.name, "da");
   });
 }
@@ -368,7 +397,7 @@ function renderBoard(failed) {
   $("allSum").innerHTML = rows.length === 0 ? "" :
     (rows.length === 1 ? "Du er den eneste løber indtil videre." : "<b>" + rows.length + " løbere</b> har tilsammen løbet <b>" + total + " km</b>.");
   $("board").innerHTML = rows.map(function (r, i) {
-    var lv = LEVELS[levelIdx(r.km)], ture = (r.done || []).length, isMe = r.id === me.id;
+    var lv = LEVELS[levelIdx(r.km)], ture = (r.done || []).length, isMe = !!r.me;
     return '<li class="row' + (isMe ? " me" : "") + '">' +
       '<span class="pos">' + (i + 1) + "</span>" +
       '<div class="who"><div class="nm">' + esc(r.name) + (isMe ? " <small>(dig)</small>" : "") + '</div><div class="rank">' + lv.em + " " + lv.name + ", " + ture + " af 24 ture</div></div>" +
@@ -396,7 +425,7 @@ $("tAll").onclick = function () { show("all"); };
 
 /* ---------- Navn ---------- */
 function openSheet(edit) {
-  $("veil").hidden = false;
+  $("veil").hidden = false; $("installSheet").hidden = true; $("nameForm").hidden = false;
   $("nameIn").value = edit ? me.name : "";
   $("nameGo").disabled = !$("nameIn").value.trim();
   $("nameGo").textContent = edit ? "Gem" : "Fortsæt";
@@ -408,10 +437,17 @@ $("nameForm").addEventListener("submit", function (e) {
   e.preventDefault();
   var v = $("nameIn").value.replace(/\s+/g, " ").trim().slice(0, 24);
   if (!v) return;
-  me.name = v; put("jkl-name", v); put("jkl-dirty", "1");
-  closeSheet(); footDefault(); push(); updateMine(); render();
+  me.name = v; put("jkl-name", v); put("jkl-dirty", "1"); put("jkl-name-later", null);
+  closeSheet(); footDefault(); push(); renderBoard();
 });
 $("nameLater").onclick = function () { put("jkl-name-later", "1"); closeSheet(); };
+
+/* På iPhone husker Safari og hjemmeskærms-appen hver for sig. Bed om hjemmeskærmen først, så ingen kommer på listen to gange. */
+var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+var STANDALONE = navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+function openInstall() { $("veil").hidden = false; $("nameForm").hidden = true; $("installSheet").hidden = false; }
+$("installOk").onclick = function () { put("jkl-name-later", "1"); closeSheet(); };
+$("installSkip").onclick = function () { openSheet(false); };
 
 /* ---------- Start ---------- */
 footDefault();
@@ -419,7 +455,8 @@ render();
 if (ONLINE) {
   document.body.classList.add("has-tabs");
   $("tabs").hidden = false;
-  if (!me.name && get("jkl-name-later") !== "1") openSheet(false);
+  if (!me.name && get("jkl-name-later") !== "1") { if (IOS && !STANDALONE) openInstall(); else openSheet(false); }
+  if (me.name && !me.pub) put("jkl-dirty", "1"); // hent den offentlige id efter opdateringen
   push(); pull();
   window.addEventListener("online", function () { push(); pull(); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { push(); pull(); } });
