@@ -108,6 +108,8 @@ h1 span { color: var(--red); }
 .row .kmv small { font-family: var(--sans); font-weight: 300; font-size: 13px; color: var(--muted); margin-left: 2px; }
 .row .bar { grid-area: bar; height: 4px; margin-top: 4px; }
 .status { margin-top: 18px; font-size: 13px; color: var(--muted); }
+.join { display: block; width: 100%; height: 52px; margin-top: 18px; border-radius: 14px; background: var(--cream); color: var(--ink); font-weight: 500; font-size: 16px; transition: transform .15s var(--out); }
+.join:active { transform: scale(.98); }
 .empty { margin-top: 24px; color: var(--muted); }
 
 /* Fane-bjælke */
@@ -169,6 +171,7 @@ h1 span { color: var(--red); }
 
   <section id="vAll" aria-label="Alle løbere" hidden>
     <p class="sum" id="allSum"></p>
+    <button class="join" id="joinBtn" type="button" hidden>Kom med på listen</button>
     <ol class="board" id="board"></ol>
     <p class="status" id="status"></p>
   </section>
@@ -306,7 +309,7 @@ function footDefault() {
   else if (ONLINE) who = '<button id="rename">Kom med på listen</button>';
   $("foot").innerHTML = who + '<button id="reset">Nulstil</button>';
   $("reset").onclick = ask;
-  if ($("rename")) $("rename").onclick = function () { openSheet(!!me.name); };
+  if ($("rename")) $("rename").onclick = function () { if (me.name) openSheet(true); else join(); };
   if ($("leave")) $("leave").onclick = askLeave;
 }
 function askLeave() {
@@ -392,6 +395,7 @@ function ranked() {
 }
 function clock(t) { var d = new Date(t); return ("0" + d.getHours()).slice(-2) + "." + ("0" + d.getMinutes()).slice(-2); }
 function renderBoard(failed) {
+  $("joinBtn").hidden = !ONLINE || !!me.name;
   var rows = ranked(), total = 0;
   rows.forEach(function (r) { total += r.km; });
   $("allSum").innerHTML = rows.length === 0 ? "" :
@@ -448,6 +452,8 @@ var STANDALONE = navigator.standalone === true || (window.matchMedia && matchMed
 function openInstall() { $("veil").hidden = false; $("nameForm").hidden = true; $("installSheet").hidden = false; }
 $("installOk").onclick = function () { put("jkl-name-later", "1"); closeSheet(); };
 $("installSkip").onclick = function () { openSheet(false); };
+function join() { if (IOS && !STANDALONE) openInstall(); else openSheet(false); }
+$("joinBtn").onclick = join;
 
 /* ---------- Start ---------- */
 footDefault();
