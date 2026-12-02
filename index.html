@@ -577,14 +577,16 @@ function join() { if (IOS && !STANDALONE) openInstall(); else openSheet(false); 
 $("joinBtn").onclick = join;
 
 /* ---------- Skærmhøjde ----------
-   På iPhone-hjemmeskærmen melder telefonen nogle gange en for lav højde, når appen åbnes fra baggrunden.
-   Så ville bjælken lægge sig for højt med et tomt felt under. Vi sætter højden selv og tjekker igen ved hver åbning. */
+   På iPhone-hjemmeskærmen melder telefonen nogle gange en for lav højde, når appen åbnes fra baggrunden,
+   så bjælken lægger sig for højt. Vi husker den største højde, telefonen selv har meldt i hver retning,
+   og bruger den. Vi gætter aldrig ud fra skærmens mål, for så kan bjælken havne under kanten. */
 function fitApp() {
   var hgt = window.innerHeight;
   if (IOS && STANDALONE) {
-    var land = Math.abs(window.orientation || 0) === 90 || (screen.orientation && /landscape/.test(screen.orientation.type));
-    var full = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
-    if (full > hgt) hgt = full;
+    var key = "jkl-h-" + (window.innerWidth > window.innerHeight ? "l" : "p");
+    var best = +get(key) || 0, cap = Math.max(screen.width, screen.height);
+    if (hgt > best && hgt <= cap) { best = hgt; put(key, String(best)); }
+    if (best > hgt) hgt = best;
   }
   document.documentElement.style.setProperty("--app-h", hgt + "px");
 }
