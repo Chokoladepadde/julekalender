@@ -24,14 +24,14 @@
   --out: cubic-bezier(.16, 1, .3, 1);
   --tabs: 64px;
   color-scheme: dark;
-  padding-top: env(safe-area-inset-top, 0px);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
-html { background: var(--bg); -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 16px; font-weight: 300; line-height: 1.45; overscroll-behavior-y: none;
-  padding-block: 28px 40px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); -webkit-user-select: none; user-select: none; }
-body.has-tabs { padding-bottom: calc(var(--tabs) + 32px + env(safe-area-inset-bottom, 0px)); }
+/* App-skal: siden selv står stille; kun .scroll scroller, og fanebjælken ligger fast i bunden som en del af layoutet. */
+html { height: 100%; background: var(--bg); -webkit-text-size-adjust: 100%; overflow: hidden; }
+body { margin: 0; height: 100%; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 16px; font-weight: 300; line-height: 1.45; -webkit-user-select: none; user-select: none; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
+  padding-top: calc(28px + env(safe-area-inset-top, 0px)); padding-bottom: 40px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
 ::selection { background: var(--gold); color: var(--ink); }
 .app { max-width: 440px; margin: 0 auto; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
@@ -108,12 +108,18 @@ h1 span { color: var(--red); }
 .row .kmv small { font-family: var(--sans); font-weight: 300; font-size: 13px; color: var(--muted); margin-left: 2px; }
 .row .bar { grid-area: bar; height: 4px; margin-top: 4px; }
 .status { margin-top: 18px; font-size: 13px; color: var(--muted); }
+/* Træk ned for at opdatere */
+.ptr { height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-size: 13px; transition: height .35s var(--out); }
+.ptr.drag { transition: none; }
+.ptr-ic { display: inline-block; font-size: 18px; line-height: 1; }
+.ptr.spin .ptr-ic { animation: spin 1.1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .join { display: block; width: 100%; height: 52px; margin-top: 18px; border-radius: 14px; background: var(--cream); color: var(--ink); font-weight: 500; font-size: 16px; transition: transform .15s var(--out); }
 .join:active { transform: scale(.98); }
 .empty { margin-top: 24px; color: var(--muted); }
 
 /* Fane-bjælke */
-.tabs { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; background: var(--bg); border-top: 1px solid var(--line);
+.tabs { flex: none; position: relative; z-index: 20; background: var(--bg); border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
 .tabs .in { max-width: 440px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; height: var(--tabs); }
 .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; color: var(--muted); }
@@ -140,6 +146,7 @@ h1 span { color: var(--red); }
 </head>
 <body>
 
+<div class="scroll" id="scroller">
 <main class="app">
   <h1>Julekalender<span>løbet</span></h1>
 
@@ -170,12 +177,14 @@ h1 span { color: var(--red); }
   </section>
 
   <section id="vAll" aria-label="Alle løbere" hidden>
+    <div class="ptr" id="ptr" aria-hidden="true"><span class="ptr-ic">❄️</span><span id="ptrTxt">Træk ned for at opdatere</span></div>
     <p class="sum" id="allSum"></p>
     <button class="join" id="joinBtn" type="button" hidden>Kom med på listen</button>
     <ol class="board" id="board"></ol>
     <p class="status" id="status"></p>
   </section>
 </main>
+</div>
 
 <nav class="tabs" id="tabs" role="tablist" aria-label="Visning" hidden>
   <div class="in">
@@ -441,12 +450,12 @@ function push() {
     renderBoard();
   }).catch(function () {});
 }
-var pulling = false;
+var pulling = null;
 function pull() {
-  if (!ONLINE || pulling) return;
-  pulling = true;
+  if (!ONLINE) return Promise.resolve();
+  if (pulling) return pulling;
   if (!board) $("status").textContent = "Henter løbere …";
-  fetch(SB.url + "/rest/v1/runners?select=pub,name,done,km&limit=500", { headers: headers({}) })
+  pulling = fetch(SB.url + "/rest/v1/runners?select=pub,name,done,km&limit=500", { headers: headers({}) })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (rows) {
       board = rows; boardAt = Date.now();
@@ -454,7 +463,8 @@ function pull() {
       renderBoard();
     })
     .catch(function () { renderBoard(true); })
-    .then(function () { pulling = false; });
+    .then(function () { pulling = null; });
+  return pulling;
 }
 
 /* ---------- Alle ---------- */
@@ -489,14 +499,51 @@ function renderBoard(failed) {
 }
 
 /* ---------- Faner ---------- */
-var view = "me";
+var view = "me", sc = $("scroller");
 function show(v) {
   view = v;
   $("vMe").hidden = v !== "me"; $("vAll").hidden = v !== "all";
   $("tMe").setAttribute("aria-selected", v === "me"); $("tAll").setAttribute("aria-selected", v === "all");
-  window.scrollTo(0, 0);
+  sc.scrollTop = 0;
   if (v === "all") { renderBoard(); pull(); }
 }
+
+/* Træk ned for at opdatere ranglisten under Alle. */
+var ptr = $("ptr"), ptrStart = null, ptrDist = 0, ptrBusy = false, PTR_GO = 64;
+function setPtr(h, dragging) {
+  ptr.classList.toggle("drag", !!dragging);
+  ptr.style.height = h + "px";
+  ptr.querySelector(".ptr-ic").style.transform = dragging ? "rotate(" + Math.round(h * 4) + "deg)" : "";
+  $("ptrTxt").textContent = h >= PTR_GO ? "Slip for at opdatere" : "Træk ned for at opdatere";
+}
+function refresh() {
+  ptrBusy = true;
+  ptr.classList.remove("drag"); ptr.classList.add("spin"); ptr.style.height = "52px"; ptr.querySelector(".ptr-ic").style.transform = "";
+  $("ptrTxt").textContent = "Opdaterer …";
+  var t0 = Date.now();
+  pull().then(function () { return new Promise(function (r) { setTimeout(r, Math.max(0, 700 - (Date.now() - t0))); }); })
+    .then(function () { ptr.classList.remove("spin"); setPtr(0); ptrBusy = false; });
+}
+sc.addEventListener("touchstart", function (e) {
+  ptrStart = (view === "all" && ONLINE && !ptrBusy && sc.scrollTop <= 0) ? e.touches[0].clientY : null;
+  ptrDist = 0;
+}, { passive: true });
+sc.addEventListener("touchmove", function (e) {
+  if (ptrStart === null) return;
+  var dy = e.touches[0].clientY - ptrStart;
+  if (dy <= 0 || sc.scrollTop > 0) { if (ptrDist) { ptrDist = 0; setPtr(0); } return; }
+  e.preventDefault();
+  ptrDist = Math.min(110, dy * 0.5);
+  setPtr(ptrDist, true);
+}, { passive: false });
+function ptrEnd() {
+  if (ptrStart === null) return;
+  ptrStart = null;
+  if (ptrDist >= PTR_GO) refresh(); else setPtr(0);
+  ptrDist = 0;
+}
+sc.addEventListener("touchend", ptrEnd);
+sc.addEventListener("touchcancel", ptrEnd);
 $("tMe").onclick = function () { show("me"); };
 $("tAll").onclick = function () { show("all"); };
 
