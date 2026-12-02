@@ -30,7 +30,7 @@
 [hidden] { display: none !important; }
 /* App-skal: siden selv står stille; kun .scroll scroller, og fanebjælken ligger fast i bunden som en del af layoutet. */
 html { height: 100%; background: var(--bg); -webkit-text-size-adjust: 100%; overflow: hidden; }
-body { margin: 0; position: fixed; top: 0; left: 0; right: 0; height: var(--app-h, 100%); display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 16px; font-weight: 300; line-height: 1.45; -webkit-user-select: none; user-select: none; }
+body { margin: 0; position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 16px; font-weight: 300; line-height: 1.45; -webkit-user-select: none; user-select: none; }
 .scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
   padding-top: calc(28px + env(safe-area-inset-top, 0px)); padding-bottom: 40px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
 ::selection { background: var(--gold); color: var(--ink); }
@@ -576,24 +576,40 @@ $("installSkip").onclick = function () { openSheet(false); };
 function join() { if (IOS && !STANDALONE) openInstall(); else openSheet(false); }
 $("joinBtn").onclick = join;
 
-/* ---------- Skærmhøjde ----------
-   På iPhone-hjemmeskærmen melder telefonen nogle gange en for lav højde, når appen åbnes fra baggrunden,
-   så bjælken lægger sig for højt. Vi husker den største højde, telefonen selv har meldt i hver retning,
-   og bruger den. Vi gætter aldrig ud fra skærmens mål, for så kan bjælken havne under kanten. */
-function fitApp() {
-  var hgt = window.innerHeight;
-  if (IOS && STANDALONE) {
-    var key = "jkl-h-" + (window.innerWidth > window.innerHeight ? "l" : "p");
-    var best = +get(key) || 0, cap = Math.max(screen.width, screen.height);
-    if (hgt > best && hgt <= cap) { best = hgt; put(key, String(best)); }
-    if (best > hgt) hgt = best;
+/* ---------- Skærmmåler ----------
+   Appen følger altid det område, telefonen giver den (ingen gæt på højden).
+   Tryk 5 gange hurtigt på titlen for at se telefonens egne tal; bruges til fejlfinding af bundbjælken. */
+try { localStorage.removeItem("jkl-h-p"); localStorage.removeItem("jkl-h-l"); } catch (e) {}
+(function () {
+  var taps = 0, tapT = null, box = null;
+  function inset(side) {
+    var p = document.createElement("div");
+    p.style.cssText = "position:fixed;visibility:hidden;padding-" + side + ":env(safe-area-inset-" + side + ",0px)";
+    document.body.appendChild(p); var v = getComputedStyle(p)["padding" + side[0].toUpperCase() + side.slice(1)]; p.remove(); return v;
   }
-  document.documentElement.style.setProperty("--app-h", hgt + "px");
-}
-fitApp();
-["resize", "orientationchange", "pageshow", "focus"].forEach(function (ev) { window.addEventListener(ev, function () { fitApp(); setTimeout(fitApp, 250); }); });
-document.addEventListener("visibilitychange", function () { if (!document.hidden) { fitApp(); setTimeout(fitApp, 250); } });
-setTimeout(fitApp, 400);
+  function info() {
+    var vv = window.visualViewport, b = document.getElementById("tabs").getBoundingClientRect();
+    return ["Visning: " + (STANDALONE ? "hjemmeskærm" : "browser") + (IOS ? ", iPhone" : ""),
+      "Vindue: " + innerWidth + " × " + innerHeight,
+      "Synligt: " + (vv ? Math.round(vv.width) + " × " + Math.round(vv.height) + " (top " + Math.round(vv.offsetTop) + ")" : "ukendt"),
+      "Skærm: " + screen.width + " × " + screen.height,
+      "Side: " + document.documentElement.clientHeight + ", krop: " + Math.round(document.body.getBoundingClientRect().height),
+      "Sikker zone top/bund: " + inset("top") + " / " + inset("bottom"),
+      "Bjælke: " + Math.round(b.top) + "–" + Math.round(b.bottom),
+      "Version: v17"].join("<br>");
+  }
+  document.querySelector("h1").addEventListener("click", function () {
+    taps++; clearTimeout(tapT); tapT = setTimeout(function () { taps = 0; }, 1500);
+    if (taps < 5) return;
+    taps = 0;
+    if (box) { box.remove(); box = null; return; }
+    box = document.createElement("div");
+    box.style.cssText = "position:fixed;z-index:60;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));background:#F8F0DC;color:#1B3A30;padding:14px 16px;border-radius:14px;font-size:14px;line-height:1.5;font-weight:400";
+    box.innerHTML = info() + "<br><small>Tryk her for at opdatere, 5 tryk på titlen for at lukke.</small>";
+    box.onclick = function () { box.innerHTML = info() + "<br><small>Tryk her for at opdatere, 5 tryk på titlen for at lukke.</small>"; };
+    document.body.appendChild(box);
+  });
+})();
 
 /* ---------- Start ---------- */
 footDefault();
