@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#10261F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Juleløb">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
@@ -31,6 +31,7 @@
 /* App-skal: siden selv står stille; kun .scroll scroller, og fanebjælken ligger fast i bunden som en del af layoutet. */
 html { height: 100%; background: var(--bg); -webkit-text-size-adjust: 100%; overflow: hidden; }
 body { margin: 0; position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 16px; font-weight: 300; line-height: 1.45; -webkit-user-select: none; user-select: none; }
+:root.short-view { --tabs-pad: 6px; } /* appen når ikke skærmens bund; telefonens eget felt under bjælken giver luften */
 .scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
   padding-top: calc(28px + env(safe-area-inset-top, 0px)); padding-bottom: 40px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
 ::selection { background: var(--gold); color: var(--ink); }
@@ -596,7 +597,8 @@ try { localStorage.removeItem("jkl-h-p"); localStorage.removeItem("jkl-h-l"); } 
       "Side: " + document.documentElement.clientHeight + ", krop: " + Math.round(document.body.getBoundingClientRect().height),
       "Sikker zone top/bund: " + inset("top") + " / " + inset("bottom"),
       "Bjælke: " + Math.round(b.top) + "–" + Math.round(b.bottom),
-      "Version: v17"].join("<br>");
+      "Kort visning: " + document.documentElement.classList.contains("short-view"),
+      "Version: v18"].join("<br>");
   }
   document.querySelector("h1").addEventListener("click", function () {
     taps++; clearTimeout(tapT); tapT = setTimeout(function () { taps = 0; }, 1500);
@@ -610,6 +612,23 @@ try { localStorage.removeItem("jkl-h-p"); localStorage.removeItem("jkl-h-l"); } 
     document.body.appendChild(box);
   });
 })();
+
+/* ---------- Kort visning på iPhone ----------
+   Installeret med gennemsigtig statuslinje giver nyere iPhones appen en højde, der er statuslinjens højde for kort,
+   så der kommer et felt under appen, som vi ikke kan tegne i. Så skal bjælken ikke også have luft til hjem-stregen. */
+function topInset() {
+  var p = document.createElement("div");
+  p.style.cssText = "position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px)";
+  document.body.appendChild(p); var v = parseFloat(getComputedStyle(p).paddingTop) || 0; p.remove(); return v;
+}
+function checkShort() {
+  var portrait = innerHeight > innerWidth, full = Math.max(screen.width, screen.height), top = topInset();
+  var short = IOS && STANDALONE && portrait && top > 0 && full - innerHeight >= top - 2;
+  document.documentElement.classList.toggle("short-view", short);
+}
+checkShort();
+["resize", "orientationchange", "pageshow"].forEach(function (ev) { window.addEventListener(ev, function () { checkShort(); setTimeout(checkShort, 250); }); });
+document.addEventListener("visibilitychange", function () { if (!document.hidden) setTimeout(checkShort, 250); });
 
 /* ---------- Start ---------- */
 footDefault();
