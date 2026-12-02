@@ -30,7 +30,7 @@
 [hidden] { display: none !important; }
 /* App-skal: siden selv står stille; kun .scroll scroller, og fanebjælken ligger fast i bunden som en del af layoutet. */
 html { height: 100%; background: var(--bg); -webkit-text-size-adjust: 100%; overflow: hidden; }
-body { margin: 0; position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 16px; font-weight: 300; line-height: 1.45; -webkit-user-select: none; user-select: none; }
+body { margin: 0; position: fixed; top: 0; left: 0; right: 0; height: var(--app-h, 100%); display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 16px; font-weight: 300; line-height: 1.45; -webkit-user-select: none; user-select: none; }
 .scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
   padding-top: calc(28px + env(safe-area-inset-top, 0px)); padding-bottom: 40px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
 ::selection { background: var(--gold); color: var(--ink); }
@@ -575,6 +575,23 @@ $("installOk").onclick = function () { put("jkl-name-later", "1"); closeSheet();
 $("installSkip").onclick = function () { openSheet(false); };
 function join() { if (IOS && !STANDALONE) openInstall(); else openSheet(false); }
 $("joinBtn").onclick = join;
+
+/* ---------- Skærmhøjde ----------
+   På iPhone-hjemmeskærmen melder telefonen nogle gange en for lav højde, når appen åbnes fra baggrunden.
+   Så ville bjælken lægge sig for højt med et tomt felt under. Vi sætter højden selv og tjekker igen ved hver åbning. */
+function fitApp() {
+  var hgt = window.innerHeight;
+  if (IOS && STANDALONE) {
+    var land = Math.abs(window.orientation || 0) === 90 || (screen.orientation && /landscape/.test(screen.orientation.type));
+    var full = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+    if (full > hgt) hgt = full;
+  }
+  document.documentElement.style.setProperty("--app-h", hgt + "px");
+}
+fitApp();
+["resize", "orientationchange", "pageshow", "focus"].forEach(function (ev) { window.addEventListener(ev, function () { fitApp(); setTimeout(fitApp, 250); }); });
+document.addEventListener("visibilitychange", function () { if (!document.hidden) { fitApp(); setTimeout(fitApp, 250); } });
+setTimeout(fitApp, 400);
 
 /* ---------- Start ---------- */
 footDefault();
