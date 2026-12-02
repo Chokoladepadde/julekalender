@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Juleløb</title>
 <meta name="description" content="Kryds de 24 distancer af i julekalenderløbet.">
 <meta name="theme-color" content="#10261F">
@@ -598,7 +598,7 @@ try { localStorage.removeItem("jkl-h-p"); localStorage.removeItem("jkl-h-l"); } 
       "Sikker zone top/bund: " + inset("top") + " / " + inset("bottom"),
       "Bjælke: " + Math.round(b.top) + "–" + Math.round(b.bottom),
       "Kort visning: " + document.documentElement.classList.contains("short-view"),
-      "Version: v18"].join("<br>");
+      "Version: v19"].join("<br>");
   }
   document.querySelector("h1").addEventListener("click", function () {
     taps++; clearTimeout(tapT); tapT = setTimeout(function () { taps = 0; }, 1500);
@@ -628,6 +628,27 @@ function checkShort() {
 }
 checkShort();
 ["resize", "orientationchange", "pageshow"].forEach(function (ev) { window.addEventListener(ev, function () { checkShort(); setTimeout(checkShort, 250); }); });
+
+/* Efter en drejning kan iPhone beholde en forskydning fra den vandrette visning, så tryk rammer ved siden af knapperne.
+   Når retningen skifter, nulstiller vi sidens position og tvinger en ny opmåling (indholdets egen scroll bevares). */
+var wasPortrait = innerHeight >= innerWidth;
+function resetView() {
+  var keep = sc ? sc.scrollTop : 0, b = document.body;
+  window.scrollTo(0, 0);
+  if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
+  b.scrollTop = 0;
+  b.style.display = "none"; void b.offsetHeight; b.style.display = "";
+  if (sc) sc.scrollTop = keep;
+  checkShort();
+}
+function onTurn() {
+  var p = innerHeight >= innerWidth;
+  if (p === wasPortrait) return;
+  wasPortrait = p;
+  setTimeout(resetView, 300); setTimeout(resetView, 800);
+}
+window.addEventListener("orientationchange", function () { setTimeout(onTurn, 50); });
+window.addEventListener("resize", onTurn);
 document.addEventListener("visibilitychange", function () { if (!document.hidden) setTimeout(checkShort, 250); });
 
 /* ---------- Start ---------- */
