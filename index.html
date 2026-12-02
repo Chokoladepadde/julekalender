@@ -32,8 +32,12 @@
 html { height: 100%; background: var(--bg); -webkit-text-size-adjust: 100%; overflow: hidden; }
 body { margin: 0; position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 16px; font-weight: 300; line-height: 1.45; -webkit-user-select: none; user-select: none; }
 :root.short-view { --tabs-pad: 6px; } /* appen når ikke skærmens bund; telefonens eget felt under bjælken giver luften */
+/* Fast topbjælke med titlen; får en tynd streg, når indholdet scroller ind under den */
+.top { flex: none; position: relative; z-index: 15; background: var(--bg); border-bottom: 1px solid transparent; transition: border-color .2s;
+  padding-top: calc(20px + env(safe-area-inset-top, 0px)); padding-bottom: 10px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.top.scrolled { border-bottom-color: var(--line); }
 .scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
-  padding-top: calc(28px + env(safe-area-inset-top, 0px)); padding-bottom: 40px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+  padding-top: 10px; padding-bottom: 40px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
 ::selection { background: var(--gold); color: var(--ink); }
 .app { max-width: 440px; margin: 0 auto; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
@@ -44,7 +48,8 @@ h1 { font-family: var(--serif); font-style: italic; font-weight: 500; font-size:
 h1 span { color: var(--red); }
 
 /* Ring + niveau */
-.over { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; margin-top: 30px; }
+.over { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; margin-top: 10px; }
+#allSum { margin-top: 10px; }
 .ring { position: relative; width: 112px; height: 112px; }
 .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
 .ring .t { stroke: var(--line); }
@@ -148,9 +153,9 @@ h1 span { color: var(--red); }
 </head>
 <body>
 
+<header class="top" id="top"><div class="app"><h1>Julekalender<span>løbet</span></h1></div></header>
 <div class="scroll" id="scroller">
 <main class="app">
-  <h1>Julekalender<span>løbet</span></h1>
 
   <section id="vMe" aria-label="Mine løb">
     <div class="over">
@@ -506,9 +511,11 @@ function show(v) {
   view = v;
   $("vMe").hidden = v !== "me"; $("vAll").hidden = v !== "all";
   $("tMe").setAttribute("aria-selected", v === "me"); $("tAll").setAttribute("aria-selected", v === "all");
-  sc.scrollTop = 0;
+  sc.scrollTop = 0; $("top").classList.remove("scrolled");
   if (v === "all") { renderBoard(); pull(); }
 }
+
+sc.addEventListener("scroll", function () { $("top").classList.toggle("scrolled", sc.scrollTop > 4); }, { passive: true });
 
 /* Træk ned for at opdatere ranglisten under Alle. */
 var ptr = $("ptr"), ptrStart = null, ptrDist = 0, ptrBusy = false, PTR_GO = 64;
@@ -598,7 +605,7 @@ try { localStorage.removeItem("jkl-h-p"); localStorage.removeItem("jkl-h-l"); } 
       "Sikker zone top/bund: " + inset("top") + " / " + inset("bottom"),
       "Bjælke: " + Math.round(b.top) + "–" + Math.round(b.bottom),
       "Kort visning: " + document.documentElement.classList.contains("short-view"),
-      "Version: v19"].join("<br>");
+      "Version: v20"].join("<br>");
   }
   document.querySelector("h1").addEventListener("click", function () {
     taps++; clearTimeout(tapT); tapT = setTimeout(function () { taps = 0; }, 1500);
