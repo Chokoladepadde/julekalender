@@ -36,6 +36,31 @@ body { margin: 0; position: fixed; inset: 0; display: flex; flex-direction: colu
 .top { flex: none; position: relative; z-index: 15; background: var(--bg); border-bottom: 1px solid transparent; transition: border-color .2s;
   padding-top: calc(20px + env(safe-area-inset-top, 0px)); padding-bottom: 10px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
 .top.scrolled { border-bottom-color: var(--line); }
+/* Profilens topbjælke: tilbage-knap og personens navn i stedet for titlen */
+.phead { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 46px; }
+.back { justify-self: start; display: inline-flex; align-items: center; gap: 2px; color: var(--gold); font-size: 16px; font-weight: 400; min-height: 44px; padding-right: 8px; }
+.back svg { width: 22px; height: 22px; }
+.who { display: flex; align-items: center; gap: 10px; }
+.who .av { width: 34px; height: 34px; border-radius: 50%; background: var(--gold); color: var(--ink); display: grid; place-items: center; font-family: var(--serif); font-weight: 600; font-size: 17px; flex: none; }
+.who b { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 26px; line-height: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 52vw; }
+/* Andres profil: guld i stedet for rødt, felter kan ikke trykkes */
+.gold .f { stroke: var(--gold) !important; }
+#vProf .rk.cur .em { border-color: var(--gold); background: rgba(217, 183, 106, .12); }
+.grid.ro .day { cursor: default; }
+.grid.ro .day:active { transform: none; }
+.day .dot { position: absolute; left: 8px; bottom: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px var(--bg); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.enter { animation: enter .4s var(--out); }
+.enter-back { animation: enterBack .35s var(--out); }
+@keyframes enter { from { transform: translateX(36px); opacity: 0; } }
+@keyframes enterBack { from { transform: translateX(-24px); opacity: 0; } }
+/* Boble ved niveau-ikonerne */
+.rk { cursor: pointer; }
+.tip { position: fixed; z-index: 45; background: var(--cream); color: var(--ink); padding: 8px 12px; border-radius: 12px; font-size: 13px; line-height: 1.35; text-align: center; white-space: nowrap; pointer-events: none; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); transform: translateY(calc(-100% - 10px)); }
+.tip b { display: block; font-weight: 600; font-size: 14px; }
+.tip::after { content: ""; position: absolute; left: var(--ax, 50%); bottom: -5px; width: 10px; height: 10px; background: var(--cream); transform: translateX(-50%) rotate(45deg); }
 .scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
   padding-top: 10px; padding-bottom: 40px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
 ::selection { background: var(--gold); color: var(--ink); }
@@ -103,7 +128,10 @@ h1 span { color: var(--red); }
 
 /* Rangliste */
 .board { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.row { display: grid; grid-template-columns: 30px 1fr auto; grid-template-areas: "pos who km" "pos bar bar"; gap: 6px 12px; align-items: center; padding: 14px 12px; margin: 0 -12px; border-radius: 16px; }
+.row { display: grid; grid-template-columns: 30px 1fr auto 14px; grid-template-areas: "pos who km ch" "pos bar bar bar"; gap: 6px 10px; align-items: center; padding: 14px 12px; margin: 0 -12px; border-radius: 16px; cursor: pointer; transition: background .2s; }
+.row:active { background: rgba(255, 255, 255, .05); }
+.row .ch { grid-area: ch; align-self: start; margin-top: 7px; color: var(--muted); }
+.row .ch svg { width: 14px; height: 14px; display: block; }
 .row.me { background: var(--raise); }
 .row .pos { grid-area: pos; align-self: start; font-family: var(--serif); font-weight: 600; font-size: 22px; line-height: 1.15; color: var(--muted); font-variant-numeric: lining-nums; text-align: center; }
 .row:nth-child(1) .pos { color: var(--gold); }
@@ -153,7 +181,12 @@ h1 span { color: var(--red); }
 </head>
 <body>
 
-<header class="top" id="top"><div class="app"><h1>Julekalender<span>løbet</span></h1></div></header>
+<header class="top" id="top"><div class="app"><h1 id="title">Julekalender<span>løbet</span></h1>
+  <div class="phead" id="phead" hidden>
+    <button class="back" id="back" type="button" aria-label="Tilbage til Alle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Alle</button>
+    <div class="who"><span class="av" id="pAv" aria-hidden="true"></span><b id="pName"></b></div>
+  </div>
+</div></header>
 <div class="scroll" id="scroller">
 <main class="app">
 
@@ -190,6 +223,8 @@ h1 span { color: var(--red); }
     <ol class="board" id="board"></ol>
     <p class="status" id="status"></p>
   </section>
+
+  <section id="vProf" aria-label="Profil" hidden></section>
 </main>
 </div>
 
@@ -225,6 +260,7 @@ h1 span { color: var(--red); }
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="tip" id="tip" role="tooltip" hidden></div>
 
 <script>
 /* ---------- Fælles database (Supabase). Nøglen er den offentlige "publishable" nøgle; reglerne i supabase.sql styrer adgangen. ---------- */
@@ -368,8 +404,9 @@ function render() {
   $("sum").innerHTML = s;
   $("next").textContent = nx ? (nx.km - km) + " km til " + nx.name : "Højeste niveau";
 
+  $("ladder").dataset.have = km;
   $("ladder").innerHTML = LEVELS.map(function (l, i) {
-    return '<div role="listitem" class="rk' + (km >= l.km ? " on" : "") + (i === li ? " cur" : "") + (i === li && levelUp ? " up" : "") + '" aria-label="' + l.name + ", fra " + l.km + " km" + (km >= l.km ? ", nået" : "") + '"><span class="em" aria-hidden="true">' + l.em + '</span><span class="k num">' + l.km + "</span></div>";
+    return '<div role="listitem" class="rk' + (km >= l.km ? " on" : "") + (i === li ? " cur" : "") + (i === li && levelUp ? " up" : "") + '" data-i="' + i + '" tabindex="0" aria-label="' + l.name + ", fra " + l.km + " km" + (km >= l.km ? ", nået" : ", mangler " + (l.km - km) + " km") + '"><span class="em" aria-hidden="true">' + l.em + '</span><span class="k num">' + l.km + "</span></div>";
   }).join("");
 
   document.querySelectorAll(".day").forEach(function (b) {
@@ -483,6 +520,7 @@ function ranked() {
     return b.km - a.km || (b.done || []).length - (a.done || []).length || a.name.localeCompare(b.name, "da");
   });
 }
+var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
 function clock(t) { var d = new Date(t); return ("0" + d.getHours()).slice(-2) + "." + ("0" + d.getMinutes()).slice(-2); }
 function renderBoard(failed) {
   $("joinBtn").hidden = !ONLINE || !!me.name;
@@ -492,12 +530,14 @@ function renderBoard(failed) {
     (rows.length === 1 ? "Du er den eneste løber indtil videre." : "<b>" + rows.length + " løbere</b> har tilsammen løbet <b>" + total + " km</b>.");
   $("board").innerHTML = rows.map(function (r, i) {
     var lv = LEVELS[levelIdx(r.km)], ture = (r.done || []).length, isMe = !!r.me;
-    return '<li class="row' + (isMe ? " me" : "") + '">' +
+    return '<li class="row' + (isMe ? " me" : "") + '" role="button" tabindex="0" data-pub="' + (isMe ? "me" : esc(r.pub)) + '" aria-label="' + esc(r.name) + (isMe ? ", dig" : ", se løb") + '">' +
       '<span class="pos">' + (i + 1) + "</span>" +
       '<div class="who"><div class="nm">' + esc(r.name) + (isMe ? " <small>(dig)</small>" : "") + '</div><div class="rank">' + lv.em + " " + lv.name + ", " + ture + " af 24 ture</div></div>" +
       '<div class="kmv">' + r.km + "<small>km</small></div>" +
+      '<span class="ch" aria-hidden="true">' + CHEV + "</span>" +
       '<div class="bar" aria-hidden="true"><i style="width:' + (r.km / 300 * 100) + '%"></i></div></li>';
   }).join("");
+  if (view === "prof") renderProfile();
   var st;
   if (!rows.length) st = board ? "Ingen har krydset løb af endnu." : "Henter løbere …";
   else if (failed) st = "Kunne ikke hente de nyeste tal" + (boardAt ? ". Viser listen fra kl. " + clock(boardAt) + "." : ".");
@@ -508,14 +548,119 @@ function renderBoard(failed) {
 /* ---------- Faner ---------- */
 var view = "me", sc = $("scroller");
 function show(v) {
-  view = v;
-  $("vMe").hidden = v !== "me"; $("vAll").hidden = v !== "all";
+  view = v; hideTip();
+  $("vMe").hidden = v !== "me"; $("vAll").hidden = v !== "all"; $("vProf").hidden = true;
+  $("title").hidden = false; $("phead").hidden = true;
   $("tMe").setAttribute("aria-selected", v === "me"); $("tAll").setAttribute("aria-selected", v === "all");
   sc.scrollTop = 0; $("top").classList.remove("scrolled");
   if (v === "all") { renderBoard(); pull(); }
 }
 
-sc.addEventListener("scroll", function () { $("top").classList.toggle("scrolled", sc.scrollTop > 4); }, { passive: true });
+sc.addEventListener("scroll", function () { $("top").classList.toggle("scrolled", sc.scrollTop > 4); hideTip(); }, { passive: true });
+
+/* ---------- Andres profil ---------- */
+var profPub = null, listScroll = 0;
+function profRow() { return (board || []).filter(function (r) { return r.pub === profPub; })[0]; }
+function openProfile(pub) {
+  profPub = pub;
+  if (!profRow()) return;
+  listScroll = sc.scrollTop;
+  view = "prof"; hideTip();
+  $("vMe").hidden = true; $("vAll").hidden = true; $("vProf").hidden = false;
+  $("title").hidden = true; $("phead").hidden = false;
+  $("tMe").setAttribute("aria-selected", false); $("tAll").setAttribute("aria-selected", true);
+  renderProfile();
+  sc.scrollTop = 0; $("top").classList.remove("scrolled");
+  anim($("vProf"), "enter");
+  setTimeout(function () { $("back").focus({ preventScroll: true }); }, 50);
+}
+function closeProfile() {
+  view = "all"; profPub = null; hideTip();
+  $("vProf").hidden = true; $("vAll").hidden = false;
+  $("title").hidden = false; $("phead").hidden = true;
+  renderBoard();
+  sc.scrollTop = listScroll; $("top").classList.toggle("scrolled", sc.scrollTop > 4);
+  anim($("vAll"), "enter-back");
+}
+function anim(el, cls) { el.classList.remove("enter", "enter-back"); void el.offsetWidth; el.classList.add(cls); }
+function renderProfile() {
+  var r = profRow();
+  if (!r) { closeProfile(); return; }
+  var rdone = (r.done || []).map(Number), km = r.km, li = levelIdx(km), lv = LEVELS[li], nx = LEVELS[li + 1];
+  var mineKm = sumKm(done), diff = km - mineKm, nm = esc(r.name);
+  $("pAv").textContent = r.name.charAt(0).toUpperCase();
+  $("pName").textContent = r.name;
+  var cmp = diff > 0 ? nm + " har løbet <b>" + diff + " km mere</b> end dig." : diff < 0 ? "Du har løbet <b>" + (-diff) + " km mere</b> end " + nm + "." : "I har løbet lige langt.";
+  var both = rdone.filter(function (n) { return done.indexOf(n) > -1; }).length;
+  cmp += " I har " + both + (both === 1 ? " distance" : " distancer") + " til fælles.";
+  var tiles = "";
+  for (var n = 1; n <= 24; n++) {
+    var on = rdone.indexOf(n) > -1, mine = done.indexOf(n) > -1;
+    tiles += '<div class="day' + (on ? " on" : "") + '" aria-label="' + n + " km" + (on ? ", løbet" : "") + (mine ? ", du har også løbet den" : "") + '"><span class="n num">' + n + '</span><span class="ck">' + CHECK + "</span>" + (mine ? '<span class="dot" aria-hidden="true"></span>' : "") + "</div>";
+  }
+  $("vProf").innerHTML =
+    '<div class="over"><div class="ring gold"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="53" fill="none" stroke-width="8"/><circle class="f" cx="60" cy="60" r="53" fill="none" stroke-width="8" stroke-dasharray="333" stroke-dashoffset="' + (333 - 333 * rdone.length / 24) + '"/></svg>' +
+    '<div class="mid"><div class="big num">' + rdone.length + '</div><div class="of">af 24 ture</div></div></div>' +
+    '<div class="lv"><div class="name"><span class="em" aria-hidden="true">' + lv.em + "</span><span>" + lv.name + '</span></div><div class="km"><b class="num">' + km + '</b> af 300 km</div>' +
+    '<div class="bar" aria-hidden="true"><i style="width:' + (km / 300 * 100) + '%"></i></div><div class="km">' + (nx ? (nx.km - km) + " km til " + nx.name : "Højeste niveau") + "</div></div></div>" +
+    '<p class="sum">' + cmp + "</p>" +
+    '<div class="ladder" role="list" aria-label="Niveauer" data-have="' + km + '">' + LEVELS.map(function (l, i) {
+      return '<div role="listitem" class="rk' + (km >= l.km ? " on" : "") + (i === li ? " cur" : "") + '" data-i="' + i + '" tabindex="0" aria-label="' + l.name + ", fra " + l.km + " km" + (km >= l.km ? ", nået" : ", mangler " + (l.km - km) + " km") + '"><span class="em" aria-hidden="true">' + l.em + '</span><span class="k num">' + l.km + "</span></div>";
+    }).join("") + "</div>" +
+    '<div class="grid ro">' + tiles + "</div>" +
+    '<div class="legend"><span><i style="background:var(--done)"></i>' + nm + ' har løbet</span><span><i style="background:var(--red)"></i>Du har også løbet den</span></div>';
+}
+$("board").addEventListener("click", function (e) {
+  var row = e.target.closest(".row"); if (!row) return;
+  if (row.dataset.pub === "me") show("me"); else openProfile(row.dataset.pub);
+});
+$("board").addEventListener("keydown", function (e) {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  var row = e.target.closest(".row"); if (!row) return;
+  e.preventDefault(); row.click();
+});
+$("back").onclick = closeProfile;
+
+/* Swipe fra venstre kant går tilbage fra en profil. */
+var swX = null;
+sc.addEventListener("touchstart", function (e) { swX = (view === "prof" && e.touches[0].clientX < 28) ? e.touches[0].clientX : null; }, { passive: true });
+sc.addEventListener("touchmove", function (e) {
+  if (swX === null) return;
+  var dx = e.touches[0].clientX - swX;
+  if (dx > 0) { $("vProf").style.transform = "translateX(" + dx + "px)"; $("vProf").style.opacity = String(Math.max(.4, 1 - dx / 400)); }
+}, { passive: true });
+function swEnd(e) {
+  if (swX === null) return;
+  var t = e.changedTouches && e.changedTouches[0], dx = t ? t.clientX - swX : 0; swX = null;
+  $("vProf").style.transform = ""; $("vProf").style.opacity = "";
+  if (dx > 80) closeProfile();
+}
+sc.addEventListener("touchend", swEnd);
+sc.addEventListener("touchcancel", function () { swX = null; $("vProf").style.transform = ""; $("vProf").style.opacity = ""; });
+
+/* ---------- Boble ved niveau-ikoner: navn og hvor meget der mangler ---------- */
+var tipFor = null, tipT = null;
+function showTip(rk) {
+  var lad = rk.closest(".ladder"), have = +lad.dataset.have || 0, l = LEVELS[+rk.dataset.i], t = $("tip");
+  var left = l.km - have;
+  t.innerHTML = "<b>" + l.em + " " + l.name + "</b>" + (left <= 0 ? "Nået" : "Mangler " + left + " km") + " · fra " + l.km + " km";
+  t.hidden = false;
+  var r = rk.querySelector(".em").getBoundingClientRect(), w = t.offsetWidth, cx = r.left + r.width / 2;
+  var x = Math.max(10, Math.min(innerWidth - w - 10, cx - w / 2));
+  t.style.left = x + "px"; t.style.top = r.top + "px"; t.style.setProperty("--ax", (cx - x) + "px");
+  tipFor = rk;
+  clearTimeout(tipT); tipT = setTimeout(hideTip, 3000);
+}
+function hideTip() { clearTimeout(tipT); tipFor = null; var t = $("tip"); if (t) t.hidden = true; }
+document.addEventListener("click", function (e) {
+  var rk = e.target.closest(".rk");
+  if (rk) { if (tipFor === rk) hideTip(); else showTip(rk); }
+  else hideTip();
+});
+document.addEventListener("mouseover", function (e) { var rk = e.target.closest(".rk"); if (rk && rk !== tipFor && matchMedia("(hover: hover)").matches) showTip(rk); });
+document.addEventListener("mouseout", function (e) { var rk = e.target.closest(".rk"); if (rk && !rk.contains(e.relatedTarget) && matchMedia("(hover: hover)").matches) hideTip(); });
+document.addEventListener("focusin", function (e) { var rk = e.target.closest(".rk"); if (rk) showTip(rk); });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") hideTip(); });
 
 /* Træk ned for at opdatere ranglisten under Alle. */
 var ptr = $("ptr"), ptrStart = null, ptrDist = 0, ptrBusy = false, PTR_GO = 64;
@@ -554,7 +699,7 @@ function ptrEnd() {
 sc.addEventListener("touchend", ptrEnd);
 sc.addEventListener("touchcancel", ptrEnd);
 $("tMe").onclick = function () { show("me"); };
-$("tAll").onclick = function () { show("all"); };
+$("tAll").onclick = function () { if (view === "prof") closeProfile(); else show("all"); };
 
 /* ---------- Navn ---------- */
 function openSheet(edit) {
@@ -605,7 +750,7 @@ try { localStorage.removeItem("jkl-h-p"); localStorage.removeItem("jkl-h-l"); } 
       "Sikker zone top/bund: " + inset("top") + " / " + inset("bottom"),
       "Bjælke: " + Math.round(b.top) + "–" + Math.round(b.bottom),
       "Kort visning: " + document.documentElement.classList.contains("short-view"),
-      "Version: v20"].join("<br>");
+      "Version: v21"].join("<br>");
   }
   document.querySelector("h1").addEventListener("click", function () {
     taps++; clearTimeout(tapT); tapT = setTimeout(function () { taps = 0; }, 1500);
@@ -669,7 +814,7 @@ if (ONLINE) {
   push(); pull();
   window.addEventListener("online", function () { push(); pull(); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { push(); pull(); } });
-  setInterval(function () { if (!document.hidden && view === "all") pull(); }, 60000);
+  setInterval(function () { if (!document.hidden && (view === "all" || view === "prof")) pull(); }, 60000);
 }
 </script>
 <script>
