@@ -643,7 +643,7 @@ var tipFor = null, tipT = null;
 function showTip(rk) {
   var lad = rk.closest(".ladder"), have = +lad.dataset.have || 0, l = LEVELS[+rk.dataset.i], t = $("tip");
   var left = l.km - have;
-  t.innerHTML = "<b>" + l.em + " " + l.name + "</b>" + (left <= 0 ? "Nået" : "Mangler " + left + " km") + " · fra " + l.km + " km";
+  t.innerHTML = "<b>" + l.em + " " + l.name + "</b>" + (left <= 0 ? "Nået" : "Mangler " + left + " km");
   t.hidden = false;
   var r = rk.querySelector(".em").getBoundingClientRect(), w = t.offsetWidth, cx = r.left + r.width / 2;
   var x = Math.max(10, Math.min(innerWidth - w - 10, cx - w / 2));
@@ -750,7 +750,7 @@ try { localStorage.removeItem("jkl-h-p"); localStorage.removeItem("jkl-h-l"); } 
       "Sikker zone top/bund: " + inset("top") + " / " + inset("bottom"),
       "Bjælke: " + Math.round(b.top) + "–" + Math.round(b.bottom),
       "Kort visning: " + document.documentElement.classList.contains("short-view"),
-      "Version: v21"].join("<br>");
+      "Version: v22"].join("<br>");
   }
   document.querySelector("h1").addEventListener("click", function () {
     taps++; clearTimeout(tapT); tapT = setTimeout(function () { taps = 0; }, 1500);
