@@ -4,7 +4,7 @@ En lille app til julekalenderløbet: løb alle distancer fra 1 til 24 km i decem
 
 - Ring og kilometerbjælke viser, hvor langt du er.
 - Gennemsnittet regnes som resterende km delt med resterende ture (én tur om dagen).
-- Seks niveauer fra 🍪 Pebernød til 👑 Legende.
+- Seks niveauer fra 🍪 Pebernød til 👑 Julelegende.
 - Virker uden net, og afkrydsningerne gemmes på telefonen.
 
 ## Læg den på telefonen

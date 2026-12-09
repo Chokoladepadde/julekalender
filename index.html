@@ -273,7 +273,7 @@ var ONLINE = !!(SB.url && SB.key);
 var KEY = "jkl-kalender-v1";
 var LEVELS = [
   { km: 0, name: "Pebernød", em: "🍪" }, { km: 20, name: "Nisse", em: "🧝" }, { km: 60, name: "Rensdyr", em: "🦌" },
-  { km: 120, name: "Julemand", em: "🎅" }, { km: 200, name: "Julestjerne", em: "⭐" }, { km: 300, name: "Legende", em: "👑" }
+  { km: 120, name: "Julemand", em: "🎅" }, { km: 200, name: "Julestjerne", em: "⭐" }, { km: 300, name: "Julelegende", em: "👑" }
 ];
 var FX = ["🎄", "⭐", "🍪", "❄️", "🎁", "🔔", "🦌"];
 var CHECK = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.8 7.4l2.8 2.8 5.6-6.4" fill="none" stroke="#1B3A30" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -752,7 +752,7 @@ try { localStorage.removeItem("jkl-h-p"); localStorage.removeItem("jkl-h-l"); } 
       "Sikker zone top/bund: " + inset("top") + " / " + inset("bottom"),
       "Bjælke: " + Math.round(b.top) + "–" + Math.round(b.bottom),
       "Kort visning: " + document.documentElement.classList.contains("short-view"),
-      "Version: v25"].join("<br>");
+      "Version: v26"].join("<br>");
   }
   document.querySelector("h1").addEventListener("click", function () {
     taps++; clearTimeout(tapT); tapT = setTimeout(function () { taps = 0; }, 1500);
