@@ -71,7 +71,8 @@ body { margin: 0; position: fixed; inset: 0; display: flex; flex-direction: colu
 .item { display: grid; grid-template-columns: 40px 1fr auto; grid-template-areas: "tile txt txt" "tile time ho"; column-gap: 10px; align-items: start; padding: 12px; border-radius: var(--r-card); background: var(--raise); transition: background .6s; }
 .item.unseen { background: #1C3B32; }
 .mini { grid-area: tile; align-self: center; position: relative; width: 40px; height: 40px; border-radius: var(--r-ctl); background: var(--done); color: var(--cream); display: grid; place-items: center; font-family: var(--serif); font-weight: 600; font-size: 20px; line-height: 1; font-variant-numeric: lining-nums; }
-.mini::after { content: ""; position: absolute; top: -4px; right: -4px; width: 14px; height: 14px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 2px var(--raise); }
+.mini::after { content: ""; position: absolute; top: -4px; right: -4px; width: 15px; height: 15px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 2px var(--raise); }
+.mini::before { content: ""; position: absolute; z-index: 1; top: 0.5px; right: 0; width: 6px; height: 3.5px; border-left: 1.6px solid var(--ink); border-bottom: 1.6px solid var(--ink); transform: rotate(-45deg); }
 .item .txt { grid-area: txt; font-size: 15px; line-height: 1.4; }
 .item .txt b { font-weight: 500; white-space: nowrap; }
 .item .nmb { color: var(--text); font-weight: 500; }
@@ -96,12 +97,13 @@ body { margin: 0; position: fixed; inset: 0; display: flex; flex-direction: colu
 .rhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; }
 .rhead h2 { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 24px; line-height: 1.1; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rhead .x { width: 40px; height: 40px; border-radius: var(--r-ctl); color: var(--muted); font-size: 16px; display: grid; place-items: center; flex: none; }
-.rbody { flex: 1; min-height: 0; overflow-y: auto; margin-top: 8px; overscroll-behavior: contain; }
+.rbody { flex: 1; min-height: 0; overflow-y: auto; margin-top: 4px; padding-top: 8px; overscroll-behavior: contain; }
 .rbody { scrollbar-width: none; }
 .rbody::-webkit-scrollbar { display: none; }
 .rhero { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
 .mini.big { width: 56px; height: 56px; font-size: 28px; border-radius: var(--r-card); }
-.mini.big::after { width: 18px; height: 18px; top: -5px; right: -5px; }
+.mini.big::after { width: 20px; height: 20px; top: -6px; right: -6px; }
+.mini.big::before { top: 0; right: -0.5px; width: 8px; height: 4.5px; border-left-width: 2px; border-bottom-width: 2px; }
 .rtxt { font-size: 18px; line-height: 1.35; }
 .rtxt b { font-weight: 500; }
 .rtxt .nmb { color: var(--text); font-weight: 500; }
@@ -1012,7 +1014,7 @@ try { localStorage.removeItem("jkl-h-p"); localStorage.removeItem("jkl-h-l"); } 
       "Sikker zone top/bund: " + inset("top") + " / " + inset("bottom"),
       "Bjælke: " + Math.round(b.top) + "–" + Math.round(b.bottom),
       "Kort visning: " + document.documentElement.classList.contains("short-view"),
-      "Version: v31"].join("<br>");
+      "Version: v32"].join("<br>");
   }
   document.querySelector("h1").addEventListener("click", function () {
     taps++; clearTimeout(tapT); tapT = setTimeout(function () { taps = 0; }, 1500);
