@@ -143,4 +143,18 @@ revoke all on function public.jkl_hep(uuid, uuid, smallint) from public;
 grant execute on function public.jkl_feed(uuid, int) to anon;
 grant execute on function public.jkl_hep(uuid, uuid, smallint) to anon;
 
+-- Hvem har sagt ho til et løb: navn og tidspunkt, dig selv først.
+create or replace function public.jkl_hep_list(p_pub uuid, p_km smallint, p_id uuid default null)
+returns table (pub uuid, name text, at timestamptz, me boolean)
+language sql stable security definer set search_path = public as $$
+  select f.pub, f.name, h.at, coalesce(h.from_id = p_id, false)
+  from public.runners r
+  join public.hep h on h.runner = r.id and h.km = p_km
+  join public.runners f on f.id = h.from_id
+  where r.pub = p_pub
+  order by coalesce(h.from_id = p_id, false) desc, h.at desc;
+$$;
+revoke all on function public.jkl_hep_list(uuid, smallint, uuid) from public;
+grant execute on function public.jkl_hep_list(uuid, smallint, uuid) to anon;
+
 notify pgrst, 'reload schema';

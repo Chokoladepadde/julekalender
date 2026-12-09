@@ -87,6 +87,40 @@ body { margin: 0; position: fixed; inset: 0; display: flex; flex-direction: colu
 .fly { position: fixed; z-index: 46; pointer-events: none; background: var(--cream); color: var(--ink); font-weight: 500; font-size: 14px; padding: 6px 12px; border-radius: var(--r-ctl); white-space: nowrap; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); animation: fly 1.2s var(--out) forwards; }
 @keyframes pop { 40% { transform: scale(1.5); } }
 @keyframes fly { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.8); } 18% { opacity: 1; transform: translate(-50%, -12px) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -44px); } }
+/* Løbets ark: glider op fra bunden, ca. halv skærm */
+.item { cursor: pointer; }
+.rv { position: fixed; inset: 0; z-index: 48; background: rgba(5, 14, 11, .55); display: flex; align-items: flex-end; justify-content: center; }
+.rsheet { width: 100%; max-width: 480px; height: 56%; background: var(--raise); border-radius: var(--r-card) var(--r-card) 0 0; padding: 10px 20px calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; animation: rise .38s var(--out); box-shadow: 0 -10px 30px rgba(0, 0, 0, .35); }
+.rsheet.drag { transition: none; }
+.grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 10px; flex: none; }
+.rhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; }
+.rhead h2 { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 24px; line-height: 1.1; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rhead .x { width: 40px; height: 40px; border-radius: var(--r-ctl); color: var(--muted); font-size: 16px; display: grid; place-items: center; flex: none; }
+.rbody { flex: 1; min-height: 0; overflow-y: auto; margin-top: 8px; overscroll-behavior: contain; }
+.rbody { scrollbar-width: none; }
+.rbody::-webkit-scrollbar { display: none; }
+.rhero { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+.mini.big { width: 56px; height: 56px; font-size: 28px; border-radius: var(--r-card); }
+.mini.big::after { width: 18px; height: 18px; top: -5px; right: -5px; }
+.rtxt { font-size: 18px; line-height: 1.35; }
+.rtxt b { font-weight: 500; }
+.rtxt .nmb { color: var(--text); font-weight: 500; }
+.rtime { color: var(--muted); font-size: 14px; margin-top: 2px; }
+.ho.wide { width: 100%; justify-content: center; min-height: 46px; font-size: 16px; margin-top: 16px; }
+.ho.wide .e { font-size: 18px; }
+.rsum { display: flex; align-items: center; gap: 10px; margin: 20px 0 4px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+.face { display: inline-flex; flex: none; }
+.face i { width: 22px; height: 22px; border-radius: 50%; background: var(--gold); color: var(--ink); display: grid; place-items: center; font-family: var(--serif); font-style: normal; font-weight: 600; font-size: 11px; line-height: 1; box-shadow: 0 0 0 2px var(--raise); margin-left: -7px; }
+.face i:first-child { margin-left: 0; }
+.face i.me, .fans .me .fav { background: var(--red-deep); color: #fff; font-family: var(--sans); }
+.fans { list-style: none; margin: 0; padding: 0; }
+.fans li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.fans li:first-child { border-top: 0; }
+.fans .fav { width: 34px; height: 34px; border-radius: 50%; background: var(--gold); color: var(--ink); display: grid; place-items: center; font-family: var(--serif); font-weight: 600; font-size: 16px; flex: none; }
+.fans .nmb { font-weight: 500; color: var(--text); }
+.fans .nml { cursor: pointer; }
+.fans .t { margin-left: auto; color: var(--muted); font-size: 13px; }
+.fans .wait { color: var(--muted); border: 0; }
 /* Boble ved niveau-ikonerne */
 .rk { cursor: pointer; }
 .tip { position: fixed; z-index: 45; background: var(--cream); color: var(--ink); padding: 8px 12px; border-radius: var(--r-ctl); font-size: 13px; line-height: 1.35; text-align: center; white-space: nowrap; pointer-events: none; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); transform: translateY(calc(-100% - 10px)); }
@@ -195,7 +229,7 @@ h1 span { color: var(--red); }
 
 /* Navne-ark */
 .veil { position: fixed; inset: 0; z-index: 50; background: rgba(5, 14, 11, .7); display: flex; align-items: flex-end; justify-content: center; }
-.sheet { width: 100%; max-width: 480px; background: var(--raise); border-radius: 24px 24px 0 0; padding: 28px 22px calc(24px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 14px; animation: rise .5s var(--out); }
+.sheet { width: 100%; max-width: 480px; background: var(--raise); border-radius: var(--r-card) var(--r-card) 0 0; padding: 28px 22px calc(24px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 14px; animation: rise .5s var(--out); }
 .sheet h2 { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 30px; line-height: 1.05; margin: 0; }
 .sheet p { margin: 0; color: var(--muted); }
 .sheet p b { color: var(--text); font-weight: 500; }
@@ -302,6 +336,13 @@ h1 span { color: var(--red); }
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
+<div class="rv" id="rv" hidden>
+  <div class="rsheet" id="rsheet" role="dialog" aria-modal="true" aria-labelledby="rTitle">
+    <span class="grab" aria-hidden="true"></span>
+    <div class="rhead"><h2 id="rTitle"></h2><button class="x" id="rX" type="button" aria-label="Luk">✕</button></div>
+    <div class="rbody" id="rBody"></div>
+  </div>
+</div>
 
 <script>
 /* ---------- Fælles database (Supabase). Nøglen er den offentlige "publishable" nøgle; reglerne i supabase.sql styrer adgangen. ---------- */
@@ -565,6 +606,7 @@ function pullFeed() {
       put("jkl-feed", JSON.stringify({ rows: rows, at: feedAt }));
       if (!get("jkl-feed-seen")) put("jkl-feed-seen", rows.length ? rows[0].at : new Date().toISOString()); // første gang: intet er "nyt"
       renderFeed(); markSeenSoon();
+      if (runRow) { var same = rows.filter(function (x) { return x.pub === runRow.pub && x.km === runRow.km; })[0]; if (same) { runRow = same; renderRun(); loadFans(); } else closeRun(); }
     })
     .catch(function () { feedFailed = true; renderFeed(); })
     .then(function () { feedPulling = null; });
@@ -599,8 +641,8 @@ function renderFeed() {
     var hm = ("0" + d.getHours()).slice(-2) + "." + ("0" + d.getMinutes()).slice(-2);
     var ho;
     if (isMe) ho = r.ho ? '<span class="hoc" aria-label="' + r.ho + (r.ho === 1 ? " person" : " personer") + ' har sagt ho"><span class="e" aria-hidden="true">🎅</span>' + hoLabel(r.ho) + hoExtra(r.ho) + "</span>" : "";
-    else ho = '<button class="ho' + (r.mine ? " mine" : "") + '" type="button" data-i="' + i + '" aria-pressed="' + !!r.mine + '" aria-label="Sig ho til ' + esc(r.name) + ", " + r.ho + ' har sagt ho"><span class="e" aria-hidden="true">🎅</span>' + hoLabel(r.ho) + '<span class="x">' + hoExtra(r.ho) + "</span></button>";
-    html += '<li class="item' + (!isMe && seen && r.at > seen ? " unseen" : "") + '"><span class="mini" aria-hidden="true">' + r.km + '</span><div class="txt">' + txt + '</div><small class="time">kl. ' + hm + "</small>" + ho + "</li>";
+    else ho = '<button class="ho' + (r.mine ? " mine" : "") + '" type="button" data-i="' + i + '" data-k="' + esc(r.pub) + ":" + r.km + '" aria-pressed="' + !!r.mine + '" aria-label="Sig ho til ' + esc(r.name) + ", " + r.ho + ' har sagt ho"><span class="e" aria-hidden="true">🎅</span>' + hoLabel(r.ho) + '<span class="x">' + hoExtra(r.ho) + "</span></button>";
+    html += '<li class="item' + (!isMe && seen && r.at > seen ? " unseen" : "") + '" data-i="' + i + '"><span class="mini" aria-hidden="true">' + r.km + '</span><div class="txt">' + txt + '</div><small class="time">kl. ' + hm + "</small>" + ho + "</li>";
   });
   if (open) html += "</ul>";
   $("feed").innerHTML = html;
@@ -673,7 +715,7 @@ function renderBoard(failed) {
 /* ---------- Faner ---------- */
 var view = "me", sc = $("scroller");
 function show(v) {
-  view = v; hideTip();
+  view = v; hideTip(); closeRun();
   $("vMe").hidden = v !== "me"; $("vAll").hidden = v !== "all"; $("vProf").hidden = true;
   $("title").hidden = false; $("phead").hidden = true; $("seg").hidden = v !== "all";
   $("tMe").setAttribute("aria-selected", v === "me"); $("tAll").setAttribute("aria-selected", v === "all");
@@ -747,21 +789,94 @@ $("board").addEventListener("keydown", function (e) {
 $("back").onclick = closeProfile;
 $("sRank").onclick = function () { showSub("rank"); };
 $("sFeed").onclick = function () { showSub("feed"); };
+function rerenderFeed() { var k = sc.scrollTop; renderFeed(); sc.scrollTop = k; }
+// Sig ho / fortryd. Virker ens fra listen og fra arket; vises med det samme og rettes til bagefter.
+function toggleHo(r, fromEl) {
+  if (!me.name) { closeRun(); join(); return; }
+  var was = { ho: r.ho, mine: r.mine };
+  r.mine = !r.mine; r.ho += r.mine ? 1 : -1;
+  rerenderFeed(); renderRun();
+  if (r.mine) {
+    var nb = fromEl === "sheet" ? $("rBody").querySelector(".ho") : $("feed").querySelector('.ho[data-k="' + r.pub + ":" + r.km + '"]');
+    if (nb) { nb.classList.add("pop"); flyFrom(nb, hoLabel(r.ho)); }
+    try { navigator.vibrate && navigator.vibrate(10); } catch (x) {}
+  }
+  fetch(SB.url + "/rest/v1/rpc/jkl_hep", { method: "POST", headers: headers({}), body: JSON.stringify({ p_id: me.id, p_pub: r.pub, p_km: r.km }) })
+    .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); })
+    .then(function (out) { var o = out && out[0]; if (o) { r.ho = o.ho; r.mine = o.mine; rerenderFeed(); renderRun(); } if (runRow === r) loadFans(); })
+    .catch(function () { r.ho = was.ho; r.mine = was.mine; rerenderFeed(); renderRun(); toast("Kunne ikke sende ho. Prøv igen med net."); });
+}
 $("feed").addEventListener("click", function (e) {
   var nm = e.target.closest(".nml");
   if (nm) { openProfile(nm.dataset.pub); return; }
-  var b = e.target.closest(".ho"); if (!b) return;
-  if (!me.name) { join(); return; }
-  var r = feed[+b.dataset.i], was = { ho: r.ho, mine: r.mine };
-  r.mine = !r.mine; r.ho += r.mine ? 1 : -1;      // vis med det samme, ret til bagefter
-  var keep = sc.scrollTop; renderFeed(); sc.scrollTop = keep;
-  var nb = $("feed").querySelector('.ho[data-i="' + b.dataset.i + '"]');
-  if (nb && r.mine) { nb.classList.add("pop"); flyFrom(nb, hoLabel(r.ho)); try { navigator.vibrate && navigator.vibrate(10); } catch (x) {} }
-  fetch(SB.url + "/rest/v1/rpc/jkl_hep", { method: "POST", headers: headers({}), body: JSON.stringify({ p_id: me.id, p_pub: r.pub, p_km: r.km }) })
-    .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); })
-    .then(function (out) { var o = out && out[0]; if (o) { r.ho = o.ho; r.mine = o.mine; var k = sc.scrollTop; renderFeed(); sc.scrollTop = k; } })
-    .catch(function () { r.ho = was.ho; r.mine = was.mine; var k = sc.scrollTop; renderFeed(); sc.scrollTop = k; toast("Kunne ikke sende ho. Prøv igen med net."); });
+  var b = e.target.closest(".ho");
+  if (b) { toggleHo(feed[+b.dataset.i], "feed"); return; }
+  var card = e.target.closest(".item");
+  if (card) openRun(feed[+card.dataset.i]);
 });
+
+/* ---------- Løbets ark: hvem har sagt ho ---------- */
+var runRow = null, fans = null, fansFor = "";
+function gen(n) { return /[sxz]$/i.test(n) ? n + "'" : n + "s"; }
+function openRun(r) {
+  if (!r) return;
+  runRow = r; fans = null; hideTip();
+  $("rv").hidden = false; renderRun(); loadFans();
+  setTimeout(function () { $("rX").focus({ preventScroll: true }); }, 50);
+}
+function closeRun() { if ($("rv").hidden) return; $("rv").hidden = true; $("rsheet").style.transform = ""; runRow = null; fans = null; }
+function loadFans() {
+  var r = runRow; if (!r || !ONLINE) return;
+  var key = r.pub + ":" + r.km; fansFor = key;
+  fetch(SB.url + "/rest/v1/rpc/jkl_hep_list", { method: "POST", headers: headers({}), body: JSON.stringify({ p_pub: r.pub, p_km: r.km, p_id: me.name ? me.id : null }) })
+    .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); })
+    .then(function (rows) { if (fansFor === key && runRow) { fans = rows; renderRun(); } })
+    .catch(function () { if (fansFor === key && runRow) { fans = false; renderRun(); } });
+}
+function renderRun() {
+  var r = runRow; if (!r || $("rv").hidden) return;
+  var isMe = me.pub && r.pub === me.pub, d = new Date(r.at), li0 = levelIdx(r.km_before), li1 = levelIdx(r.km_before + r.km);
+  $("rTitle").textContent = isMe ? "Dit løb" : gen(r.name) + " løb";
+  var who = isMe ? "Du" : '<span class="nmb nml" data-pub="' + esc(r.pub) + '">' + esc(r.name) + "</span>";
+  var txt = who + " løb <b>" + r.km + " km</b>" + (li1 > li0 ? " og blev " + LEVELS[li1].em + " <b>" + LEVELS[li1].name + "</b>" : "");
+  var hm = ("0" + d.getHours()).slice(-2) + "." + ("0" + d.getMinutes()).slice(-2);
+  var btn = isMe ? "" : '<button class="ho wide' + (r.mine ? " mine" : "") + '" type="button" aria-pressed="' + !!r.mine + '"><span class="e" aria-hidden="true">🎅</span>' + hoLabel(r.ho) + '<span class="x">' + hoExtra(r.ho) + "</span></button>";
+  // Listen: fra serveren, men dit eget ho følger knappen med det samme
+  var list = fans ? fans.filter(function (f) { return !f.me; }) : [];
+  if (r.mine) list = [{ me: true, name: "Du", at: null }].concat(list);
+  var n = fans ? list.length : r.ho, sum;
+  if (n) {
+    var names = list.slice(0, 2).map(function (f) { return f.me ? "Du" : esc(f.name); });
+    sum = (n <= 2 && names.length === n ? names.join(" og ") : (names.length ? names.join(", ") + " og " + (n - names.length) + (n - names.length === 1 ? " anden" : " andre") : n + (n === 1 ? " person" : " personer"))) + " har sagt ho";
+  } else sum = isMe ? "Ingen har sagt ho endnu." : "Ingen har sagt ho endnu. Bliv den første!";
+  var face = list.slice(0, 3).map(function (f) { return '<i class="' + (f.me ? "me" : "") + '">' + (f.me ? "♥" : esc(f.name.charAt(0).toUpperCase())) + "</i>"; }).join("");
+  var rows;
+  if (fans === null && r.ho) rows = '<li class="wait">Henter …</li>';
+  else if (fans === false) rows = '<li class="wait">Kunne ikke hente listen. Prøv igen med net.</li>';
+  else rows = list.map(function (f) {
+    var t = f.at ? new Date(f.at) : null, tt = t ? "kl. " + ("0" + t.getHours()).slice(-2) + "." + ("0" + t.getMinutes()).slice(-2) : "lige nu";
+    var nm = f.me ? "<span>Du</span>" : '<span class="nmb nml" data-pub="' + esc(f.pub) + '">' + esc(f.name) + "</span>";
+    return '<li class="' + (f.me ? "me" : "") + '"><span class="fav" aria-hidden="true">' + (f.me ? "♥" : esc(f.name.charAt(0).toUpperCase())) + "</span>" + nm + '<span class="t">' + tt + "</span></li>";
+  }).join("");
+  var keep = $("rBody").scrollTop;
+  $("rBody").innerHTML = '<div class="rhero"><span class="mini big" aria-hidden="true">' + r.km + '</span><div><div class="rtxt">' + txt + '</div><div class="rtime">' + dayLabel(d) + " kl. " + hm + "</div></div></div>" + btn +
+    '<div class="rsum">' + (face ? '<span class="face" aria-hidden="true">' + face + "</span>" : "") + "<span>" + sum + "</span></div>" +
+    (rows ? '<ul class="fans">' + rows + "</ul>" : "");
+  $("rBody").scrollTop = keep;
+}
+$("rBody").addEventListener("click", function (e) {
+  var nm = e.target.closest(".nml");
+  if (nm) { var pub = nm.dataset.pub; closeRun(); if (pub !== me.pub) openProfile(pub); return; }
+  if (e.target.closest(".ho") && runRow) toggleHo(runRow, "sheet");
+});
+$("rX").onclick = closeRun;
+$("rv").addEventListener("click", function (e) { if (e.target.id === "rv") closeRun(); });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeRun(); });
+// Træk arket ned for at lukke
+var rgy = null;
+$("rsheet").addEventListener("touchstart", function (e) { rgy = $("rBody").scrollTop <= 0 || !e.target.closest(".rbody") ? e.touches[0].clientY : null; }, { passive: true });
+$("rsheet").addEventListener("touchmove", function (e) { if (rgy === null) return; var d = e.touches[0].clientY - rgy; if (d > 0) { $("rsheet").classList.add("drag"); $("rsheet").style.transform = "translateY(" + d + "px)"; } }, { passive: true });
+$("rsheet").addEventListener("touchend", function (e) { if (rgy === null) return; var t = e.changedTouches[0], d = t ? t.clientY - rgy : 0; rgy = null; $("rsheet").classList.remove("drag"); $("rsheet").style.transform = ""; if (d > 90) closeRun(); });
 
 /* Swipe fra venstre kant går tilbage fra en profil. */
 var swX = null;
@@ -892,7 +1007,7 @@ try { localStorage.removeItem("jkl-h-p"); localStorage.removeItem("jkl-h-l"); } 
       "Sikker zone top/bund: " + inset("top") + " / " + inset("bottom"),
       "Bjælke: " + Math.round(b.top) + "–" + Math.round(b.bottom),
       "Kort visning: " + document.documentElement.classList.contains("short-view"),
-      "Version: v29"].join("<br>");
+      "Version: v30"].join("<br>");
   }
   document.querySelector("h1").addEventListener("click", function () {
     taps++; clearTimeout(tapT); tapT = setTimeout(function () { taps = 0; }, 1500);
