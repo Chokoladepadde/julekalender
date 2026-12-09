@@ -817,7 +817,12 @@ $("feed").addEventListener("click", function (e) {
 
 /* ---------- Løbets ark: hvem har sagt ho ---------- */
 var runRow = null, fans = null, fansFor = "";
-function gen(n) { return /[sxz]$/i.test(n) ? n + "'" : n + "s"; }
+// Ejefald på det sidste bogstav, så emojis bagefter står efter: "Chokoladepaddes 🐢 løb", "Andreas' løb"
+function gen(n) {
+  var m = /^(.*\p{L})([^\p{L}]*)$/u.exec(n);
+  if (!m) return n + "s";
+  return m[1] + (/[sxz]$/i.test(m[1]) ? "'" : "s") + m[2];
+}
 function openRun(r) {
   if (!r) return;
   runRow = r; fans = null; hideTip();
@@ -1007,7 +1012,7 @@ try { localStorage.removeItem("jkl-h-p"); localStorage.removeItem("jkl-h-l"); } 
       "Sikker zone top/bund: " + inset("top") + " / " + inset("bottom"),
       "Bjælke: " + Math.round(b.top) + "–" + Math.round(b.bottom),
       "Kort visning: " + document.documentElement.classList.contains("short-view"),
-      "Version: v30"].join("<br>");
+      "Version: v31"].join("<br>");
   }
   document.querySelector("h1").addEventListener("click", function () {
     taps++; clearTimeout(tapT); tapT = setTimeout(function () { taps = 0; }, 1500);
