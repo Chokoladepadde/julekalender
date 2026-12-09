@@ -752,19 +752,32 @@ try { localStorage.removeItem("jkl-h-p"); localStorage.removeItem("jkl-h-l"); } 
       "Sikker zone top/bund: " + inset("top") + " / " + inset("bottom"),
       "Bjælke: " + Math.round(b.top) + "–" + Math.round(b.bottom),
       "Kort visning: " + document.documentElement.classList.contains("short-view"),
-      "Version: v26"].join("<br>");
+      "Version: v27"].join("<br>");
   }
   document.querySelector("h1").addEventListener("click", function () {
     taps++; clearTimeout(tapT); tapT = setTimeout(function () { taps = 0; }, 1500);
     if (taps < 5) return;
     taps = 0;
-    if (box) { box.remove(); box = null; return; }
+    if (box) { close(); return; }
+    // Boksen lægges under titlen, så titlen stadig kan ses, og den lukkes med sin egen knap.
+    var top = Math.round(document.getElementById("top").getBoundingClientRect().bottom) + 8;
     box = document.createElement("div");
-    box.style.cssText = "position:fixed;z-index:60;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));background:#F8F0DC;color:#1B3A30;padding:14px 16px;border-radius:14px;font-size:14px;line-height:1.5;font-weight:400";
-    box.innerHTML = info() + "<br><small>Tryk her for at opdatere, 5 tryk på titlen for at lukke.</small>";
-    box.onclick = function () { box.innerHTML = info() + "<br><small>Tryk her for at opdatere, 5 tryk på titlen for at lukke.</small>"; };
+    box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Telefonens tal");
+    box.style.cssText = "position:fixed;z-index:60;left:12px;right:12px;top:" + top + "px;background:#F8F0DC;color:#1B3A30;padding:14px 16px;border-radius:14px;font-size:14px;line-height:1.5;font-weight:400;box-shadow:0 10px 30px rgba(0,0,0,.4)";
+    function fill() {
+      box.innerHTML = '<div id="mInfo">' + info() + '</div>' +
+        '<div style="display:flex;gap:10px;margin-top:12px">' +
+        '<button id="mUpd" type="button" style="flex:1;min-height:44px;border-radius:12px;border:1px solid #1B3A30;color:#1B3A30;font-weight:500">Opdater tal</button>' +
+        '<button id="mClose" type="button" style="flex:1;min-height:44px;border-radius:12px;background:#1B3A30;color:#F8F0DC;font-weight:500">Luk</button></div>';
+      box.querySelector("#mUpd").onclick = function (e) { e.stopPropagation(); fill(); };
+      box.querySelector("#mClose").onclick = function (e) { e.stopPropagation(); close(); };
+    }
     document.body.appendChild(box);
+    fill();
+    box.querySelector("#mClose").focus({ preventScroll: true });
   });
+  function close() { if (box) { box.remove(); box = null; } }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
 })();
 
 /* ---------- Kort visning på iPhone ----------
